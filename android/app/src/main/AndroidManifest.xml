@@ -1,0 +1,106 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.MICROPHONE" />
+
+  <uses-permission android:name="android.permission.READ_CALENDAR" />
+  <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+
+
+
+    <application
+      android:name=".MainApplication"
+      android:label="@string/app_name"
+      android:icon="@mipmap/ic_launcher"
+         android:largeHeap="true"
+      android:allowBackup="false"
+      android:usesCleartextTraffic="true"
+      android:requestLegacyExternalStorage="true"
+        android:hardwareAccelerated="true"
+      android:theme="@style/AppTheme">
+      <activity
+        android:name=".MainActivity"
+        android:label="@string/app_name"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+        android:launchMode="singleTask"
+      android:screenOrientation="portrait" 
+        android:windowSoftInputMode="adjustResize"
+          android:exported="true"
+          tools:replace="android:exported">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+<!-- <meta-data android:name="com.google.firebase.messaging.default_notification_icon" 
+android:resource="@drawable/ic_launch" /> -->
+       <!-- <intent-filter android:autoVerify="true">-->
+<!--        <action android:name="android.intent.action.VIEW" />-->
+<!--        <category android:name="android.intent.category.DEFAULT" />-->
+<!--        <category android:name="android.intent.category.BROWSABLE" />-->
+<!--        <data android:scheme="https" android:host="i.academeet.io" />-->
+<!--        <data android:scheme="https" android:host="academeets-alternate.app.link" />-->
+<!--        <data android:scheme="https" android:host="academeets.test-app.link" />-->
+<!--        <data android:scheme="https" android:host="academeets-alternate.test-app.link" />-->
+<!--      </intent-filter> -->
+
+
+ <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <!-- Accepts URIs that begin with "example://gizmos” -->
+        <data android:scheme="https"
+              android:host="tabelawala.page.link" />
+    </intent-filter>
+      </activity>
+       <meta-data  android:name="com.dieam.reactnativepushnotification.notification_foreground"
+                    android:value="false"/>
+ <receiver android:name="com.dieam.reactnativepushnotification.modules.RNPushNotificationActions" android:exported="true" />
+        <receiver android:name="com.dieam.reactnativepushnotification.modules.RNPushNotificationPublisher" android:exported="true"/>
+        <receiver android:name="com.dieam.reactnativepushnotification.modules.RNPushNotificationBootEventReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <service
+            android:name="com.dieam.reactnativepushnotification.modules.RNPushNotificationListenerService"
+            android:exported="true" >
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>       
+
+
+         <meta-data android:name="io.branch.sdk.BranchKey" android:value="key_live_kaXKkvEMAweMFXcCGAowHgkhxBjAJcxZ" />
+      <!-- <meta-data android:name="io.branch.sdk.BranchKey.test" android:value="key_test_hd0UbuwQxzkGrYprLydCUbhgBuprRgTa"/> -->
+      <!-- <meta-data android:name="io.branch.sdk.TestMode" android:value="true" /> -->
+      <receiver android:name="io.branch.referral.InstallListener" android:exported="true">
+          <intent-filter>
+              <action android:name="com.android.vending.INSTALL_REFERRER" />
+          </intent-filter>
+      </receiver>
+    </application>
+
+    <queries>
+        <package android:name="com.whatsapp.android" />
+    </queries>
+</manifest>

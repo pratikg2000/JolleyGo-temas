@@ -1,0 +1,6 @@
+{
+  "googleCloud": {
+    "api": "https://vision.googleapis.com/v1/images:annotate?key=",
+    "apiKey": "AIzaSyC5L2rk0AjZ0iA5WV-x8FH_7xElEJL5X7w"
+  }
+}
