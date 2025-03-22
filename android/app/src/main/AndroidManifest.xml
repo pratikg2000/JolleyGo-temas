@@ -9,6 +9,11 @@
 <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+        <uses-permission android:name="android.permission.WRITE_SMS"/>
+
+    <uses-permission android:name="android.permission.SEND_SMS"/>
+    <uses-permission android:name="android.permission.READ_SMS"/>
 
   <uses-permission android:name="android.permission.CAMERA" />
   <uses-permission android:name="android.permission.MICROPHONE" />
@@ -67,7 +72,7 @@ android:resource="@drawable/ic_launch" /> -->
         <category android:name="android.intent.category.BROWSABLE" />
         <!-- Accepts URIs that begin with "example://gizmos” -->
         <data android:scheme="https"
-              android:host="tabelawala.page.link" />
+              android:host="abacus.page.link" />
     </intent-filter>
       </activity>
        <meta-data  android:name="com.dieam.reactnativepushnotification.notification_foreground"

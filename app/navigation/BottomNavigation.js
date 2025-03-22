@@ -39,10 +39,10 @@ export const BottomNavigation = props => {
       }
     };
     let collection = `?user_id=${userData.id}`;
-    Imp.Util.call_get_with_uri_param(
-      Imp.Constant.INCOMPLETEPROFILE + collection,
-      callback,
-    );
+    // Imp.Util.call_get_with_uri_param(
+    //   Imp.Constant.INCOMPLETEPROFILE + collection,
+    //   callback,
+    // );
   };
 
   return (
@@ -53,38 +53,39 @@ export const BottomNavigation = props => {
         detachInactiveScreens={true}
         screenOptions={{
           showLabel: false,
-          labelPosition: 'below-icon',
+          labelPosition: "below-icon",
           adaptive: true,
           allowFontScaling: true,
           keyboardHidesTabBar: false,
 
           tabBarStyle: {
             height:
-              Platform.OS === 'android'
+              Platform.OS === "android"
                 ? Util.getHeight(6.6)
                 : Util.getHeight(10),
-            alignItems: 'center',
-            alignSelf: 'center',
-            alignContent: 'center',
-            justifyContent: 'center',
+            alignItems: "center",
+            alignSelf: "center",
+            alignContent: "center",
+            justifyContent: "center",
           },
-        }}>
+        }}
+      >
         <Tab.Screen
-          name="YOUTUBE"
+          name="A"
           component={HomeStackScreen}
           listeners={{
-            tabPress: e => {
+            tabPress: (e) => {
               e.preventDefault();
-              setActiveTab('YOUTUBE');
-              userCheck ? props.navigation.navigate('Profile') : null;
+              setActiveTab("A");
+              //userCheck ? props.navigation.navigate('Profile') : null;
             },
           }}
           options={{
             headerShown: false,
             tabBarItemStyle: {
               backgroundColor:
-                activeTab === 'YOUTUBE'
-                  ? '#142569'
+                activeTab === "A"
+                  ? "#E5E4E2"
                   : Imp.COLOR.EXTRA_COLORS.TAB_COLOR,
             },
 
@@ -93,22 +94,23 @@ export const BottomNavigation = props => {
                 ellipsizeMode="tail"
                 onPress={() => {
                   //  setActiveTab('Home');
-                  userCheck ? props.navigation.navigate('Profile') : null;
+                  // userCheck ? props.navigation.navigate('Profile') : null;
                 }}
                 style={[
                   Imp.GlobalStyle.fontSemiBold,
 
                   {
-                    color: '#51B8FA',
-                    fontWeight: '600',
+                    color: "black",
+                    fontWeight: "600",
                     fontSize: Imp.Util.normalize(10),
                     paddingBottom: Imp.Util.getHeight(0.7),
                   },
-                ]}>
-                YOUTUBE
+                ]}
+              >
+                A
               </Text>
             ),
-            tabBarIcon: ({size}) => (
+            tabBarIcon: ({ size }) => (
               <Image
                 resizeMode="contain"
                 style={{
@@ -116,19 +118,19 @@ export const BottomNavigation = props => {
                   width: Util.getHeight(2.5),
                   marginTop: Util.getHeight(0.6),
                 }}
-                source={Imp.Image.yt}
+                source={Imp.Image.users}
               />
             ),
           }}
         />
         <Tab.Screen
-          name="PODCAST"
+          name="B"
           component={HomeStackScreen}
           listeners={{
-            tabPress: e => {
+            tabPress: (e) => {
               e.preventDefault();
-              setActiveTab('PODCAST');
-              userCheck ? props.navigation.navigate('CallLogs') : null;
+              setActiveTab("B");
+              //userCheck ? props.navigation.navigate('CallLogs') : null;
 
               //  props.navigation.navigate('CallLogs');
             },
@@ -137,12 +139,12 @@ export const BottomNavigation = props => {
             headerShown: false,
 
             tabBarBadgeStyle: {
-              backgroundColor: 'black',
+              backgroundColor: "black",
             },
             tabBarItemStyle: {
               backgroundColor:
-                activeTab === 'PODCAST'
-                  ? '#142569'
+                activeTab === "B"
+                  ? "#E5E4E2"
                   : Imp.COLOR.EXTRA_COLORS.TAB_COLOR,
             },
             tabBarLabel: () => (
@@ -154,22 +156,23 @@ export const BottomNavigation = props => {
                     Imp.GlobalStyle.fontSemiBold,
 
                     {
-                      fontWeight: '600',
+                      fontWeight: "600",
                       paddingBottom: Imp.Util.getHeight(0.7),
-                      color: '#51B8FA',
+                      color: "black",
                       fontSize: Imp.Util.normalize(10),
                     },
                   ]}
                   onPress={() => {
                     userCheck
-                      ? props.navigation.navigate('AnimalManagementRecords')
+                      ? props.navigation.navigate("AnimalManagementRecords")
                       : null;
-                  }}>
-                  PODCAST
+                  }}
+                >
+                  B
                 </Text>
               </>
             ),
-            tabBarIcon: ({size}) => (
+            tabBarIcon: ({ size }) => (
               <Image
                 resizeMode="contain"
                 style={{
@@ -177,30 +180,30 @@ export const BottomNavigation = props => {
                   width: Util.getHeight(3),
                   marginTop: Util.getHeight(0.6),
                 }}
-                source={Imp.Image.pd}
+                source={Imp.Image.users}
               />
             ),
           }}
         />
 
         <Tab.Screen
-          name="INTERROGATION"
+          name="C"
           component={HomeStackScreen}
           listeners={{
-            tabPress: e => {
+            tabPress: (e) => {
               e.preventDefault();
-              setActiveTab('INTERROGATION');
-              userCheck
-                ? props.navigation.navigate('AnimalManagementRecords')
-                : null;
+              setActiveTab("C");
+              // userCheck
+              //   ? props.navigation.navigate('AnimalManagementRecords')
+              //   : null;
             },
           }}
           options={{
             headerShown: false,
             tabBarItemStyle: {
               backgroundColor:
-                activeTab === 'INTERROGATION'
-                  ? '#142569'
+                activeTab === "C"
+                  ? "#E5E4E2"
                   : Imp.COLOR.EXTRA_COLORS.TAB_COLOR,
             },
             tabBarLabel: () => (
@@ -212,31 +215,32 @@ export const BottomNavigation = props => {
                     Imp.GlobalStyle.fontSemiBold,
 
                     {
-                      fontWeight: '600',
+                      fontWeight: "600",
                       paddingBottom: Imp.Util.getHeight(0.7),
-                      color: '#51B8FA',
+                      color: "black",
                       fontSize: Imp.Util.normalize(10),
                     },
                   ]}
                   onPress={() => {
                     userCheck
-                      ? props.navigation.navigate('AnimalManagementRecords')
+                      ? props.navigation.navigate("AnimalManagementRecords")
                       : null;
-                  }}>
-                  INTERROGATION
+                  }}
+                >
+                  C
                 </Text>
               </>
             ),
-            tabBarIcon: ({focused, size}) => (
+            tabBarIcon: ({ focused, size }) => (
               <Image
                 resizeMode="contain"
                 style={{
-                  backgroundColor: 'transparent',
+                  backgroundColor: "transparent",
                   height: Util.getHeight(3),
                   width: Util.getHeight(3),
                   marginTop: Util.getHeight(0.6),
                 }}
-                source={Imp.Image.intero}
+                source={Imp.Image.users}
               />
             ),
           }}

@@ -201,10 +201,10 @@ const AppNavigationRoot = ({}) => {
   useEffect(() => {
     async function intializeAll() {
       var firebaseConfig = {
-        apiKey: "AIzaSyC7WhuSHG9JRdK5dk8S4sH6R9pXl0tabC0",
-        projectId: "leolaw-9dcf4",
-        messagingSenderId: "740039736231",
-        appId: "1:740039736231:android:5d3999ebe093a41dd19482",
+        apiKey: "AIzaSyD7iv_TYaqsHB8-5Ea0i6QZz_6MMxl411I",
+        projectId: "abacus-d86c1",
+        messagingSenderId: "1064961439209",
+        appId: "1:1064961439209:android:0c13b36dba0708c4cb4778",
         databaseURL: "",
         storageBucket: "",
       };

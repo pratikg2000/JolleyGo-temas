@@ -15,7 +15,6 @@ import { Icons } from '../Icon';
 import CustomStatusBar from '../CustomStatusBar';
 import Util from '../../utilities/util';
 import { useSelector } from 'react-redux';
-import FastImage from 'react-native-fast-image';
 
 const WIDTH = Dimensions.get('window').width;
 
@@ -29,24 +28,27 @@ const Nav = (props) => {
       <View
         style={{
           marginTop: Util.getHeight(2),
-          backgroundColor: '#1B38A5',
           height: Util.getHeight(5),
-          alignContent: 'center',
-          justifyContent: 'center',
+          alignContent: "center",
+          justifyContent: "center",
+          backgroundColor:'white',
         }}
-        onPress={() => navigation.navigate('App')}>
+        //onPress={() => navigation.navigate("App")}
+      >
         <TouchableOpacity
           onPress={() => {
             Keyboard.dismiss();
             navigation.toggleDrawer();
-          }}>
+          }}
+        >
           <Image
             source={Imp.Image.drawer}
             style={{
               height: 25,
               width: 25,
-              alignSelf: 'center',
+              alignSelf: "center",
               marginBottom: 5,
+              tintColor: "grey",
             }}
           />
         </TouchableOpacity>
@@ -56,21 +58,23 @@ const Nav = (props) => {
         <TouchableOpacity
           style={[
             {
-              alignSelf: 'center',
-              justifyContent: 'center',
+              alignSelf: "center",
+              justifyContent: "center",
             },
           ]}
           onPress={() => {
             // readNotification();
-             navigation.navigate('Search');
-          }}>
+           // navigation.navigate("Search");
+          }}
+        >
           <Image
-            source={Imp.Image.search}
+            source={Imp.Image.users}
             style={{
               height: 25,
               width: 25,
-              alignSelf: 'center',
+              alignSelf: "center",
               marginTop: 7,
+              tintColor: "grey",
             }}
           />
         </TouchableOpacity>
@@ -87,64 +91,53 @@ const Nav = (props) => {
     <>
       <View
         style={{
-          width: '100%',
-          backgroundColor: backgroundColor ? backgroundColor : '#1B38A5',
-          justifyContent: 'center',
-          height:
-            Platform.OS === 'android' ? Util.getHeight(6) : Util.getHeight(7),
-        }}>
-        <View
+          marginTop: Util.getHeight(2),
+          height: Util.getHeight(6),
+          alignContent: "center",
+          justifyContent: "space-between",
+          backgroundColor: "white",
+          flexDirection: "row",
+          width: "55%",
+        }}
+        //onPress={() => navigation.navigate("App")}
+      >
+        <TouchableOpacity
           style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            alignContent: 'center',
-          }}>
-          <View
+            alignSelf: "center",
+            justifyContent: "center",
+            alignSelf: "center",
+            tintColor: "black",
+          }}
+          onPress={() => {
+            Keyboard.dismiss();
+            navigation.toggleDrawer();
+          }}
+        >
+          <Image
+            source={Imp.Image.left_arrow}
             style={{
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              alignContent: 'center',
-            }}>
-            <View style={styles.backBtn}>
-              <Icons
-                onPress={() => {
-                  if (route) {
-                    navigation.navigate(route);
-                  } else {
-                    navigation.goBack();
-                  }
-                }}
-                name="arrow-left"
-                type="material-community"
-                color="white"
-                size={Imp.Util.normalize(20)}
-                style={[
-                  {
-                    paddingRight: 5,
-                    width: 40,
-                    alignSelf: 'flex-start',
-                  },
-                ]}
-              />
-            </View>
-            <Text
-              style={[
-                styles.navTitle,
-                Imp.GlobalStyle.fontRegular,
-                Imp.GlobalStyle.fontSemiBold,
-                Imp.GlobalStyle.fontS15,
-                {
-                  color: color ? color : '#fff',
-                  marginLeft: 7,
-                },
-              ]}>
-              {title}
-            </Text>
-          </View>
-          <View>{NavBtn ? <NavBtn /> : <></>}</View>
-        </View>
+              height: 20,
+              width: 20,
+              alignSelf: "center",
+              justifyContent: "center",
+              alignSelf: "center",
+              tintColor: "black",
+            }}
+          />
+        </TouchableOpacity>
+
+        <Text
+          ellipsizeMode="tail"
+          style={[
+            Imp.GlobalStyle.fontMedium,
+            Imp.GlobalStyle.fontS14,
+            Imp.GlobalStyle.fontSemiBold,
+            Imp.GlobalStyle.textAlignVerticalCenter,
+            { color: "black" },
+          ]}
+        >
+          {title}
+        </Text>
       </View>
     </>
   );
@@ -152,9 +145,10 @@ const Nav = (props) => {
     <View
       style={[
         navContainerStyle,
-        {backgroundColor: backgroundColor ? backgroundColor : '#1B38A5'},
-      ]}>
-      <CustomStatusBar background={'#1B38A5'} />
+        { backgroundColor: backgroundColor ? "black" : "black", elevation: 5 },
+      ]}
+    >
+      <CustomStatusBar background={"black"} />
       <View style={[styles.nav]}>
         <View style={[styles.navContent]}>
           {props.Dashboard ? Dashboard : nav}
@@ -189,6 +183,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 15,
+    backgroundColor:'white',
+    elevation:5,borderBottomWidth:0.5,
+    borderBottomColor:'grey'
   },
   rightSide: {
     flexDirection: 'row',

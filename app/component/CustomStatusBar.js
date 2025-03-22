@@ -20,15 +20,15 @@ const CustomStatusBar = ({ background }) => {
   return (
     <SafeAreaView
       style={{
-        backgroundColor: Platform?.OS === 'android' ? '#1B38A5' : '#1B38A5',
+        backgroundColor: Platform?.OS === 'android' ? 'white' : '#1B38A5',
         marginTop:
           Platform.OS === 'android' ? Util.getHeight(-1) : Util.getHeight(-1),
       }}>
       <StatusBar
         translucent
         animated={false}
-        backgroundColor={Platform?.OS === 'android' ? '#1B38A5' : '#1B38A5'}
-        barStyle="light-content"
+        backgroundColor={Platform?.OS === 'android' ? 'white' : '#1B38A5'}
+        barStyle="dark-content"
         showHideTransition={statusBarTransition}
         hidden={false}
       />

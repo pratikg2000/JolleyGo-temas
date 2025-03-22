@@ -30,12 +30,12 @@ export async function requestUserPermission() {
 const getFcmToken = async () => {
   async function intializeAll() {
     var firebaseConfig = {
-      apiKey: 'AIzaSyCX9Pe33vT7YuC7hSQirBedao_WRx5g1jQ',
-      projectId: 'leolaw-9dcf4',
-      messagingSenderId: '740039736231',
-      appId: '1:740039736231:ios:1464f2f7729dbfeed19482',
-      databaseURL: '',
-      storageBucket: '',
+      apiKey: "AIzaSyD7iv_TYaqsHB8-5Ea0i6QZz_6MMxl411I",
+      projectId: "abacus-d86c1",
+      messagingSenderId: "1064961439209",
+      appId: "1:1064961439209:android:0c13b36dba0708c4cb4778",
+      databaseURL: "",
+      storageBucket: "",
     };
     // // Initialize Firebase
     if (!firebase.apps.length) {

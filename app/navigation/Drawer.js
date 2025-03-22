@@ -7,6 +7,7 @@ import {useWindowDimensions} from 'react-native';
 // StackScreen
 import { DetailStackScreen, HomeStackScreen } from './DrawerScreen';
 import Dashboard from '../screens/Dashboard';
+import {BottomNavigation} from "../navigation/BottomNavigation";
 
 
 const Drawer = createDrawerNavigator();
@@ -19,18 +20,19 @@ export const DrawerScreen = props => {
       overlayColor="transparent"
       initialRouteName="Home"
       screenOptions={{
-        drawerPosition: 'left',
+        drawerPosition: "left",
         gestureEnabled: false,
-        drawerStyle:{width:'80%'}
+        drawerStyle: { width: "80%" },
       }}
-      drawerContent={props => <DrawerContent {...props} />}
+      drawerContent={(props) => <DrawerContent {...props} />}
       drawerType="front"
       drawerPosition="left"
-      keyboardDismissMode="on-drag">
+      keyboardDismissMode="on-drag"
+    >
       <Drawer.Screen
-        options={{headerShown: false, swipeEnabled: true}}
+        options={{ headerShown: false, swipeEnabled: true }}
         name="Home"
-        component={Dashboard}
+        component={BottomNavigation}
       />
       <Drawer.Screen name="HomeStack" component={HomeStackScreen} />
       <Drawer.Screen name="DetailsStack" component={DetailStackScreen} />

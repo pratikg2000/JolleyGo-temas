@@ -1,10 +1,10 @@
-import axios from 'axios';
-import {create} from 'apisauce';
-import Toast from 'react-native-simple-toast';
-import NetInfo from '@react-native-community/netinfo';
+import axios from "axios";
+import { create } from "apisauce";
+import Toast from "react-native-simple-toast";
+import NetInfo from "@react-native-community/netinfo";
 //import Geolocation from '@react-native-community/geolocation';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Dimensions,
   PixelRatio,
@@ -12,14 +12,14 @@ import {
   PermissionsAndroid,
   Alert,
   StatusBar,
-} from 'react-native';
-import {constants} from '../values/strings';
-import moment from 'moment';
+} from "react-native";
+import { constants } from "../values/strings";
+import moment from "moment";
 //import 'moment/locale/hi'
-import {useBottomTabBarHeight} from '@react-navigation/bottom-tabs';
-import Share from 'react-native-share';
-import {Imp} from '../BasicImport';
-import {useSelector} from 'react-redux';
+import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
+import Share from "react-native-share";
+import { Imp } from "../BasicImport";
+import { useSelector } from "react-redux";
 
 // GoogleSignin.configure({
 //   webClientId:
@@ -28,13 +28,13 @@ import {useSelector} from 'react-redux';
 //   forceCodeForRefreshToken: false,
 // });
 
-const {width: SCREEN_WIDTH} = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const scale = SCREEN_WIDTH / 320;
 
 const Util = {
-  normalize: size => {
+  normalize: (size) => {
     const newSize = size * scale;
-    if (Platform.OS === 'ios') {
+    if (Platform.OS === "ios") {
       return Math.round(PixelRatio.roundToNearestPixel(newSize)) - 2;
     } else {
       return Math.round(PixelRatio.roundToNearestPixel(newSize)) - 2;
@@ -43,11 +43,11 @@ const Util = {
   commonDateFormate: (givenDate, Lang) => {
     if (givenDate) {
       const date = moment(givenDate);
-      if (Lang == 'hi') {
+      if (Lang == "hi") {
         //  return (date.locale('hi').format('ddd DD MMM YY'))
-        return date.format('ll');
+        return date.format("ll");
       } else {
-        return date.format('ll');
+        return date.format("ll");
         //return (date.locale('en').format('ddd DD MMM YY'))
       }
     }
@@ -63,48 +63,48 @@ const Util = {
     if (elapsed < msPerMinute) {
       return (
         Math.round(elapsed / 1000) +
-        (Lang == 'hi' ? ' सेकंड पहले' : ' seconds ago')
+        (Lang == "hi" ? " सेकंड पहले" : " seconds ago")
       );
     } else if (elapsed < msPerHour) {
       return (
         Math.round(elapsed / msPerMinute) +
-        (Lang == 'hi' ? ' मिनट पहले' : ' minutes ago')
+        (Lang == "hi" ? " मिनट पहले" : " minutes ago")
       );
     } else if (elapsed < msPerDay) {
       return (
         Math.round(elapsed / msPerHour) +
-        (Lang == 'hi' ? ' घंटे पहले' : ' hours ago')
+        (Lang == "hi" ? " घंटे पहले" : " hours ago")
       );
     } else if (elapsed < msPerMonth) {
       return (
         Math.round(elapsed / msPerDay) +
         (Math.round(elapsed / msPerDay) == 1
-          ? Lang == 'hi'
-            ? 'दिन पहले'
-            : ' day ago'
-          : Lang == 'hi'
-          ? ' दिन पहले'
-          : ' days ago')
+          ? Lang == "hi"
+            ? "दिन पहले"
+            : " day ago"
+          : Lang == "hi"
+          ? " दिन पहले"
+          : " days ago")
       );
     } else if (elapsed < msPerYear) {
       return (
         Math.round(elapsed / msPerMonth) +
-        (Lang == 'hi' ? ' महीने पहले' : ' months ago')
+        (Lang == "hi" ? " महीने पहले" : " months ago")
       );
     } else {
       return (
         Math.round(elapsed / msPerYear) +
-        (Lang == 'hi' ? ' साल पहले' : ' years ago')
+        (Lang == "hi" ? " साल पहले" : " years ago")
       );
     }
   },
 
-  getHeight: percent => {
+  getHeight: (percent) => {
     percent = !percent ? 100 : percent;
     return (Util.getWindowSize().height * percent) / 100;
   },
 
-  getWidth: percent => {
+  getWidth: (percent) => {
     percent = !percent ? 100 : percent;
     return (Util.getWindowSize().width * percent) / 100;
   },
@@ -117,18 +117,18 @@ const Util = {
     return Util.getWindowSize().width;
   },
 
-  getHeight1: heightPercent => {
-    const screenHeight = Dimensions.get('window').height;
+  getHeight1: (heightPercent) => {
+    const screenHeight = Dimensions.get("window").height;
     const elemHeight = parseFloat(heightPercent);
     return PixelRatio.getPixelSizeForLayoutSize(
-      (screenHeight * elemHeight) / 100,
+      (screenHeight * elemHeight) / 100
     );
   },
 
   capitalizeFirstLetter(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
   },
-  getWindowSize: () => Dimensions.get('window'),
+  getWindowSize: () => Dimensions.get("window"),
 
   getStatusBarHeight: () => {
     return StatusBar.currentHeight;
@@ -139,16 +139,16 @@ const Util = {
   },
 
   toastMessage: (
-    message = '',
+    message = "",
     duration = Toast.SHORT,
-    gravity = Toast.CENTER,
+    gravity = Toast.CENTER
   ) => {
     Toast.showWithGravity(message, duration, gravity);
   },
 
   isNetAvailable: async () => {
     let isNetConnected = false;
-    await NetInfo.fetch().then(state => {
+    await NetInfo.fetch().then((state) => {
       try {
         if (state.isConnected) {
           isNetConnected = true;
@@ -162,44 +162,44 @@ const Util = {
   },
 
   alertModal: (
-    title = '',
-    message = '',
+    title = "",
+    message = "",
     onPress,
     cancelable = true,
-    cancel = 'Cancel',
-    ok = 'OK',
+    cancel = "Cancel",
+    ok = "OK"
   ) => {
     Alert.alert(
       title,
       message,
       [
-        cancel ? {text: cancel, onPress: () => {}, style: 'cancel'} : null,
-        {text: ok, onPress: onPress},
+        cancel ? { text: cancel, onPress: () => {}, style: "cancel" } : null,
+        { text: ok, onPress: onPress },
       ],
-      {cancelable: cancelable},
+      { cancelable: cancelable }
     );
   },
 
-  getItem: async STORAGE_KEY => {
+  getItem: async (STORAGE_KEY) => {
     try {
       const item = await AsyncStorage.getItem(STORAGE_KEY);
       //  console.log('get item :-', STORAGE_KEY, ' >>>>>>>> ', item);
       if (item !== null) {
         return item;
       } else {
-        return '';
+        return "";
       }
     } catch (e) {
-      console.log('Failed to fetch the data from storage', STORAGE_KEY);
+      console.log("Failed to fetch the data from storage", STORAGE_KEY);
     }
   },
 
-  deleteItem: async STORAGE_KEY => {
+  deleteItem: async (STORAGE_KEY) => {
     try {
       await AsyncStorage.removeItem(STORAGE_KEY);
       // console.log('clear the async storage.', STORAGE_KEY)
     } catch (e) {
-      console.log('Failed to clear the async storage.', STORAGE_KEY);
+      console.log("Failed to clear the async storage.", STORAGE_KEY);
     }
   },
 
@@ -208,7 +208,7 @@ const Util = {
       await AsyncStorage.clear();
       // console.log('clear the async storage.')
     } catch (e) {
-      console.log('Failed to clear all the async storage.');
+      console.log("Failed to clear all the async storage.");
     }
   },
 
@@ -217,21 +217,21 @@ const Util = {
       await AsyncStorage.setItem(STORAGE_KEY, STORAGE_VALUE);
       // console.log('save the data to the storage', STORAGE_KEY)
     } catch (e) {
-      console.log('Failed to save the data to the storage', STORAGE_KEY);
+      console.log("Failed to save the data to the storage", STORAGE_KEY);
     }
   },
-  setTokens: async STORAGE_VALUE => {
+  setTokens: async (STORAGE_VALUE) => {
     try {
-      await AsyncStorage.setItem('token', STORAGE_VALUE);
+      await AsyncStorage.setItem("token", STORAGE_VALUE);
       // console.log('save the data to the storage', STORAGE_KEY)
     } catch (e) {
-      console.log('Failed to save the data to the storage', STORAGE_KEY);
+      console.log("Failed to save the data to the storage", STORAGE_KEY);
     }
   },
 
   getTokens: async () => {
     try {
-      const authToken = await AsyncStorage.getItem('token');
+      const authToken = await AsyncStorage.getItem("token");
       return authToken;
     } catch (error) {
       console.log(error);
@@ -239,28 +239,28 @@ const Util = {
   },
 
   getToken: async () => {
-    var token = '';
-    var authToken = await Util.getItem('authToken');
-    if (authToken && authToken != undefined && authToken != '') {
+    var token = "";
+    var authToken = await Util.getItem("authToken");
+    if (authToken && authToken != undefined && authToken != "") {
       authToken = JSON.parse(authToken);
       token = authToken;
     }
     return token;
   },
 
-  setFcmTokens: async STORAGE_VALUE => {
+  setFcmTokens: async (STORAGE_VALUE) => {
     try {
-      await AsyncStorage.setItem('fcmtoken', STORAGE_VALUE);
+      await AsyncStorage.setItem("fcmtoken", STORAGE_VALUE);
       // console.log('save the data to the storage', STORAGE_KEY)
     } catch (e) {
-      console.log('Failed to save the data to the storage', STORAGE_KEY);
+      console.log("Failed to save the data to the storage", STORAGE_KEY);
     }
   },
 
   getFcmTokens: async () => {
     try {
-      console.log('Get Item : :  ', await AsyncStorage.getItem('fcmtoken'));
-      const authToken = await AsyncStorage.getItem('fcmtoken');
+      console.log("Get Item : :  ", await AsyncStorage.getItem("fcmtoken"));
+      const authToken = await AsyncStorage.getItem("fcmtoken");
       return authToken;
     } catch (error) {
       console.log(error);
@@ -268,9 +268,9 @@ const Util = {
   },
 
   getUserId: async () => {
-    var userId = '';
-    var user = await Util.getItem('userDetail');
-    if (user && user != undefined && user != '') {
+    var userId = "";
+    var user = await Util.getItem("userDetail");
+    if (user && user != undefined && user != "") {
       userId = JSON.parse(user).id;
     }
     return userId;
@@ -288,15 +288,15 @@ const Util = {
     //   // measurementId: 'G-8GSGZQ44ST',
     // };
     // firebase.initializeApp(firebaseConfig);
-    let fcmToken = await Util.getItem('fcmToken');
+    let fcmToken = await Util.getItem("fcmToken");
     if (!fcmToken) {
-      alert('SDFsdlfhsdjkfhgsdj');
+      alert("SDFsdlfhsdjkfhgsdj");
       fcmToken = await firebase.messaging().getToken();
       if (fcmToken) {
-        Util.setItem('fcmToken', fcmToken);
+        Util.setItem("fcmToken", fcmToken);
       }
     }
-    console.log('Firebase token => ', fcmToken);
+    console.log("Firebase token => ", fcmToken);
     return fcmToken;
   },
 
@@ -308,9 +308,9 @@ const Util = {
     callApi(url, collection, callback, multipart, false);
   },
 
-  getLatLong: async locationCallback => {
-    var latlong = '';
-    if (Platform.OS === 'ios') {
+  getLatLong: async (locationCallback) => {
+    var latlong = "";
+    if (Platform.OS === "ios") {
       latlong = await Util.callLocation(locationCallback);
     } else {
       async function requestLocationPermission() {
@@ -319,17 +319,17 @@ const Util = {
             PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
             PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
             {
-              title: 'Location Access Required',
-              message: 'This App needs to Access your location',
-            },
+              title: "Location Access Required",
+              message: "This App needs to Access your location",
+            }
           );
           if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-            console.log('latlong In');
+            console.log("latlong In");
 
             latlong = await Util.callLocation(locationCallback);
             console.log(latlong);
           } else {
-            Util.toastMessage('Please allow this app to access your location.');
+            Util.toastMessage("Please allow this app to access your location.");
           }
         } catch (err) {
           console.warn(err);
@@ -341,21 +341,21 @@ const Util = {
   },
 
   getAddress: async (lat, long) => {
-    var temp = '';
+    var temp = "";
     await fetch(
-      'https://maps.googleapis.com/maps/api/geocode/json?address=' +
+      "https://maps.googleapis.com/maps/api/geocode/json?address=" +
         lat +
-        ',' +
+        "," +
         long +
-        '&key=' +
-        'AIzaSyAlhHYe8eyrwHFvawVVlMZVD71-kmrXxF0',
+        "&key=" +
+        "AIzaSyAlhHYe8eyrwHFvawVVlMZVD71-kmrXxF0"
     )
-      .then(response => response.json())
-      .then(responseJson => {
+      .then((response) => response.json())
+      .then((responseJson) => {
         if (responseJson.status) {
           if (responseJson.results[0]) {
             var add = responseJson.results[0].formatted_address;
-            var value = add.split(',');
+            var value = add.split(",");
             count = value.length;
             temp = value[count - 3];
           }
@@ -364,26 +364,26 @@ const Util = {
     return temp;
   },
 
-  getLatLongFromAddress: async address => {
+  getLatLongFromAddress: async (address) => {
     var latlong;
     const url =
       `https://geocoder.api.here.com/6.2/geocode.json?app_id=nRPKrHJDMNfNBrXACw8h&app_code=otcOxX6BALyyz77u1gn6KQ&searchtext=` +
       address;
     await fetch(url)
-      .then(res => res.json())
-      .then(response => {
+      .then((res) => res.json())
+      .then((response) => {
         latlong = response.Response.View[0].Result[0].Location.DisplayPosition;
         let lat = latlong.Latitude;
         let long = latlong.Longitude;
       })
-      .catch(e => {
-        console.log('Error in get lat long', e);
+      .catch((e) => {
+        console.log("Error in get lat long", e);
       });
     return latlong;
   },
 
   getCurrentAddress: async () => {
-    let myAddress = '';
+    let myAddress = "";
 
     // Geocoder.init('AIzaSyADaI6ncJ0apMKMeSnThWP7mHkf7rBEDMc');
     // async function requestLocationPermission() {
@@ -408,7 +408,7 @@ const Util = {
     //     //   },
     //     // );
     //     // if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        
+
     //     // } else {
     //     //   Util.toastMessage('Please allow this app to access your location.');
     //     // }
@@ -443,14 +443,14 @@ const Util = {
 
   compareTime: async (sTime, eTime) => {
     let returnValue = false;
-    var endTime = moment(eTime, 'DD/MM/yyyy hh:mm A').format(
-      'DD/MM/yyyy hh:mm A',
+    var endTime = moment(eTime, "DD/MM/yyyy hh:mm A").format(
+      "DD/MM/yyyy hh:mm A"
     );
-    var startTime = moment(sTime, 'DD/MM/yyyy hh:mm A').format(
-      'DD/MM/yyyy hh:mm A',
+    var startTime = moment(sTime, "DD/MM/yyyy hh:mm A").format(
+      "DD/MM/yyyy hh:mm A"
     );
-    startTime = moment(startTime, 'DD/MM/yyyy HH:mm a');
-    endTime = moment(endTime, 'DD/MM/yyyy HH:mm a');
+    startTime = moment(startTime, "DD/MM/yyyy HH:mm a");
+    endTime = moment(endTime, "DD/MM/yyyy HH:mm a");
     let duration = Date.parse(endTime) - Date.parse(startTime);
     if (duration > 0) {
       returnValue = true;
@@ -459,17 +459,17 @@ const Util = {
   },
 
   isEndTimeBig: (start, end) => {
-    let sTime = moment('2021-02-25 ' + start, 'yyyy-MM-DD hh:mm A');
-    let eTime = moment('2021-02-25 ' + end, 'yyyy-MM-DD hh:mm A');
+    let sTime = moment("2021-02-25 " + start, "yyyy-MM-DD hh:mm A");
+    let eTime = moment("2021-02-25 " + end, "yyyy-MM-DD hh:mm A");
     return sTime.isBefore(eTime);
   },
 
-  getDate: (value, format, givenFormat = 'DD/MM/yyyy') => {
+  getDate: (value, format, givenFormat = "DD/MM/yyyy") => {
     return moment(value, givenFormat).format(format);
   },
 
-  callLocation: async locationCallback => {
-    var latlong = '';
+  callLocation: async (locationCallback) => {
+    var latlong = "";
     // Geolocation.getCurrentPosition(
     //   async position => {
     //     latlong = position.coords;
@@ -505,7 +505,7 @@ const Util = {
   },
 
   searchFilterFunction: async (text, data) => {
-    const tempData = data.filter(item => {
+    const tempData = data.filter((item) => {
       const itemData = `${String(item).toUpperCase()}${item}`;
       const textData = text.toUpperCase();
       return itemData.indexOf(textData) > -1;
@@ -516,44 +516,44 @@ const Util = {
   getNumber: (value, point = 2) => {
     let str = 0;
     str = Number(value);
-    str = str.toString().replace(/[^0-9.]+/g, '');
+    str = str.toString().replace(/[^0-9.]+/g, "");
     str = Number(str).toFixed(point);
     return str;
   },
 
-  kmToMile: value => {
+  kmToMile: (value) => {
     return parseFloat(value) / 1.609;
   },
 
-  mileToKm: value => {
+  mileToKm: (value) => {
     return parseFloat(value) * 1.609;
   },
 
-  getOnlyNumber: value => {
-    return value.replace(/[-+ #*;,.<>\{\}\[\]\\\/]/gi, '');
+  getOnlyNumber: (value) => {
+    return value.replace(/[-+ #*;,.<>\{\}\[\]\\\/]/gi, "");
   },
 
-  formatMoney: value => {
-    return new Intl.NumberFormat('en-IN').format(Imp.Util.getOnlyNumber(value));
+  formatMoney: (value) => {
+    return new Intl.NumberFormat("en-IN").format(Imp.Util.getOnlyNumber(value));
   },
 
   roundValue: (value, precision = 2) => {
     return Number(value).toFixed(precision);
   },
 
-  getOnlyString: value => {
-    return value.replace(/[^A-Za-z]+/g, '');
+  getOnlyString: (value) => {
+    return value.replace(/[^A-Za-z]+/g, "");
   },
 
-  removeWhiteSpace: value => {
-    return value.replace(/\s/g, '');
+  removeWhiteSpace: (value) => {
+    return value.replace(/\s/g, "");
   },
 
-  getOnlySpecialCharacters: value => {
-    return value.replace(/[^A-Za-z0-9]+/g, '');
+  getOnlySpecialCharacters: (value) => {
+    return value.replace(/[^A-Za-z0-9]+/g, "");
   },
 
-  checkSpecialCharacters: value => {
+  checkSpecialCharacters: (value) => {
     var returnValue = false;
     var format = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
     if (format.test(value)) {
@@ -562,7 +562,7 @@ const Util = {
     return returnValue;
   },
 
-  checkOnlySpecialCharacters: value => {
+  checkOnlySpecialCharacters: (value) => {
     var returnValue = false;
     var format = /^[^a-zA-Z0-9]+$/;
     if (format.test(value)) {
@@ -571,34 +571,34 @@ const Util = {
     return returnValue;
   },
 
-  decodeHTMLEntities :text => {
-  const entities = {
-    '&#8217;': '’', // Add more entities as needed
-    // Add other HTML entities and their corresponding characters here
-  };
-  return text?.replace(/&#?\w+;/g, match => entities[match] || match);
-},
+  decodeHTMLEntities: (text) => {
+    const entities = {
+      "&#8217;": "’", // Add more entities as needed
+      // Add other HTML entities and their corresponding characters here
+    };
+    return text?.replace(/&#?\w+;/g, (match) => entities[match] || match);
+  },
 
-  isJsonArray: value => {
+  isJsonArray: (value) => {
     var temp = false;
-    if (typeof value.length != 'undefined') {
+    if (typeof value.length != "undefined") {
       temp = true;
     }
     return temp;
   },
 
-  jsonParse: value => {
+  jsonParse: (value) => {
     temp = value;
     try {
       temp = JSON.parse(temp);
     } catch (e) {
-      console.log('Failed to parse >>> ', value);
+      console.log("Failed to parse >>> ", value);
     }
     return temp;
   },
 
-  firstLaterCapitalize: value => {
-    if (typeof value !== 'string') return '';
+  firstLaterCapitalize: (value) => {
+    if (typeof value !== "string") return "";
     return value.charAt(0).toUpperCase() + value.slice(1);
   },
 
@@ -607,56 +607,57 @@ const Util = {
       let URL;
       URL = constants.URL;
       var url = URL + uri;
-      console.log('url :  ', url);
-      var token = 'Bearer ' + (await Util.getTokens());
-      var typeValue = 'application/json';
-      console.log('token in method =====> ', token);
+      console.log("url :  ", url);
+      var token = "Bearer " + (await Util.getTokens());
+      var typeValue = "application/json";
+      console.log("token in method =====> ", token);
 
-      if (type == 'multipart') {
-        typeValue = 'multipart/form-data';
+      if (type == "multipart") {
+        typeValue = "multipart/form-data";
       }
       console.log(
-        'post =====> ',
-        url + ' ' + JSON.stringify(collection) + ' ' + typeValue,
+        "post =====> ",
+        url + " " + JSON.stringify(collection) + " " + typeValue
       );
-      if (token !== '') {
-        console.log('calling'); // Log By Mohit
+      if (token !== "") {
+        console.log("calling"); // Log By Mohit
         callApi_post(url, collection, token, typeValue)
-          .then(res => {
-            console.log('recived RESPONSE 2', callback); // Log By Mohit
-            console.log('post response =====> ', JSON.stringify(res.data));
+          .then((res) => {
+            console.log("recived RESPONSE 2", callback); // Log By Mohit
+            console.log("post response =====> ", JSON.stringify(res.data));
             if (callback) {
               callback(res.data, (status = true));
             }
           })
           .catch(function (error) {
-            console.log('error from axios', error); // Log By Mohit
-            console.log('first', error?.response?.status);
+            console.log("error from axios", error); // Log By Mohit
+            console.log("first", error?.response?.status);
 
             // console.log('post error =====> ', JSON.stringify(error.response));
             if (error?.response?.status == 401) {
-              Util.toastMessage('Something went wrong');
+              console.log(error);
+              Util.toastMessage(error?.response?.data?.error);
               callback(error?.response?.data?.message, (status = false));
 
-              console.log('Not Found');
+              console.log("Not Found");
             } else if (error?.response?.status == 422) {
-              console.log('Not Found 422');
-              Util.toastMessage(error?.response?.data?.message);
+              console.log("Not Found 422");
+              Util.toastMessage(error?.response?.data?.error);
               callback(error?.response?.data?.message, (status = false));
             }
           });
       } else {
         callApi_postNoToken(url, collection, typeValue)
-          .then(res => {
-            console.log('post response =====> ', JSON.stringify(res.data));
+          .then((res) => {
+            console.log("post response =====> ", JSON.stringify(res.data));
             if (callback) {
               callback(res.data);
             }
           })
           .catch(function (error) {
-            console.log('first', error.response);
+            console.log("first", error.response);
             if (error.response !== undefined) {
-              console.log('post error =====> ', JSON.stringify(error.response));
+              console.log("post error =====> ", JSON.stringify(error.response));
               if (error.response.status == 401) {
               } else {
                 callback(error.response.data);
@@ -676,20 +677,20 @@ const Util = {
       let URL;
       URL = constants.URL;
       var url = URL + uri;
-      var token = 'Bearer ' + (await Util.getTokens());
-      var typeValue = 'application/json';
+      var token = "Bearer " + (await Util.getTokens());
+      var typeValue = "application/json";
       // console.log('token in method =====> ', token);
 
-      if (type == 'multipart') {
-        typeValue = 'multipart/form-data';
+      if (type == "multipart") {
+        typeValue = "multipart/form-data";
       }
       console.log(
-        'post =====> ',
-        url + ' ' + JSON.stringify(collection) + ' ' + typeValue,
+        "post =====> ",
+        url + " " + JSON.stringify(collection) + " " + typeValue
       );
-      if (token !== '') {
+      if (token !== "") {
         callApi_post(url, collection, token, typeValue)
-          .then(res => {
+          .then((res) => {
             //   console.log('URISocial response =====> ', JSON.stringify(res.data));
             if (callback) {
               callback(res.data, (status = true));
@@ -698,8 +699,8 @@ const Util = {
           .catch(function (error) {
             if (error.response !== undefined) {
               console.log(
-                'URISocial error =====> ',
-                JSON.stringify(error.response),
+                "URISocial error =====> ",
+                JSON.stringify(error.response)
               );
               if (error.response.status == 401) {
               } else {
@@ -709,7 +710,7 @@ const Util = {
           });
       } else {
         callApi_postNoToken(url, collection, typeValue)
-          .then(res => {
+          .then((res) => {
             // console.log('URISocial response =====> ', JSON.stringify(res.data));
             if (callback) {
               callback(res.data, (status = true));
@@ -718,8 +719,8 @@ const Util = {
           .catch(function (error) {
             if (error.response !== undefined) {
               console.log(
-                'URISocial error =====> ',
-                JSON.stringify(error.response),
+                "URISocial error =====> ",
+                JSON.stringify(error.response)
               );
               if (error.response.status == 401) {
               } else {
@@ -740,11 +741,11 @@ const Util = {
       let URL;
       URL = constants.URL;
       let url = URL + uri_with_param;
-      var token = 'Bearer ' + (await Util.getTokens());
-      console.log('get =====> ', url, token);
+      var token = "Bearer " + (await Util.getTokens());
+      console.log("get =====> ", url, token);
       //  console.log('get =====> token', token);
       callApi_get(url, token)
-        .then(res => {
+        .then((res) => {
           if (callback) {
             // console.log('get response =====> ', JSON.stringify(res.data));
 
@@ -752,7 +753,7 @@ const Util = {
           }
         })
         .catch(function (error) {
-          console.log('first', error);
+          console.log("first", error);
           if (error.response !== undefined) {
             //    console.log('get error =====> ', JSON.stringify(error.response));
             if (error.response.status == 401) {
@@ -771,19 +772,19 @@ const Util = {
       let URL;
       URL = constants.URL;
       var url = URL + uri;
-      var token = 'Bearer ' + (await Util.getTokens());
-      var typeValue = 'application/json';
+      var token = "Bearer " + (await Util.getTokens());
+      var typeValue = "application/json";
       // console.log('token in method =====> ', token);
 
-      if (type == 'multipart') {
-        typeValue = 'multipart/form-data';
+      if (type == "multipart") {
+        typeValue = "multipart/form-data";
       }
       console.log(
-        'put =====> ',
-        url + ' ' + JSON.stringify(collection) + ' ' + typeValue,
+        "put =====> ",
+        url + " " + JSON.stringify(collection) + " " + typeValue
       );
       callApi_put(url, collection, token, typeValue)
-        .then(res => {
+        .then((res) => {
           //   console.log('post response =====> ', JSON.stringify(res.data));
           if (callback) {
             callback(res.data, (status = true));
@@ -808,16 +809,16 @@ const Util = {
       let URL;
       URL = constants.URL;
       var url = URL + uri;
-      var token = 'Bearer ' + (await Util.getTokens());
-      var typeValue = 'application/json';
+      var token = "Bearer " + (await Util.getTokens());
+      var typeValue = "application/json";
       // console.log('token in method =====> ', token);
 
-      if (type === 'multipart') {
-        typeValue = 'multipart/form-data';
+      if (type === "multipart") {
+        typeValue = "multipart/form-data";
       }
       //console.log('delete =====> ', url + ' ' + ' ' + typeValue);
       callApi_delete(url, token, typeValue, collection)
-        .then(res => {
+        .then((res) => {
           // console.log('post response =====> ', JSON.stringify(res.data));
           if (callback) {
             callback(res.data, (status = true));
@@ -837,36 +838,36 @@ const Util = {
     }
   },
 
-  scrollToIndex: flatListRef => {
-    flatListRef.scrollToIndex({animated: true, index: index});
+  scrollToIndex: (flatListRef) => {
+    flatListRef.scrollToIndex({ animated: true, index: index });
   },
 
   // Social Login
 
-  fbLogin: async callback => {
+  fbLogin: async (callback) => {
     LoginManager.logOut();
     var collection = {};
     collection.success = false;
-    LoginManager.setLoginBehavior('WEB_ONLY');
+    LoginManager.setLoginBehavior("WEB_ONLY");
     setTimeout(() => {
-      LoginManager.logInWithPermissions(['email']).then(
+      LoginManager.logInWithPermissions(["email"]).then(
         async function (result) {
           if (result.isCancelled) {
-            console.log('Login cancelled');
+            console.log("Login cancelled");
             collection.message = variableStrings.fbLoginCancelled;
             callback(collection);
           } else {
-            await AccessToken.getCurrentAccessToken().then(data => {
-              const {accessToken} = data;
+            await AccessToken.getCurrentAccessToken().then((data) => {
+              const { accessToken } = data;
               Util.userDataFromFacebook(accessToken, callback);
             });
           }
         },
         function (error) {
-          console.log('Login fail with error: ' + error);
+          console.log("Login fail with error: " + error);
           collection.message = variableStrings.fbLoginFail + error;
           callback(collection);
-        },
+        }
       );
     }, 200);
   },
@@ -875,20 +876,20 @@ const Util = {
     var temp = {};
     var collection = {};
     await fetch(
-      'https://graph.facebook.com/v2.5/me?fields=id,email,first_name,last_name,name,middle_name,picture.type(large)&access_token=' +
-        token,
+      "https://graph.facebook.com/v2.5/me?fields=id,email,first_name,last_name,name,middle_name,picture.type(large)&access_token=" +
+        token
     )
-      .then(async response => {
-        response.json().then(async json => {
+      .then(async (response) => {
+        response.json().then(async (json) => {
           if (json) {
-            temp.first_name = 'first_name' in json ? json.first_name : '';
-            temp.last_name = 'last_name' in json ? json.last_name : '';
-            temp.social_id = 'id' in json ? json.id : '';
-            temp.email = 'email' in json ? json.email : '';
-            temp.login_type = 'fb';
+            temp.first_name = "first_name" in json ? json.first_name : "";
+            temp.last_name = "last_name" in json ? json.last_name : "";
+            temp.social_id = "id" in json ? json.id : "";
+            temp.email = "email" in json ? json.email : "";
+            temp.login_type = "fb";
             temp.device_token = await Util.getFirebaseToken();
             temp.profile_pic =
-              'picture' in json ? json?.picture?.data?.url : '';
+              "picture" in json ? json?.picture?.data?.url : "";
           }
           if (callback) {
             collection.success = true;
@@ -899,7 +900,7 @@ const Util = {
         });
       })
       .catch(() => {
-        console.log('ERROR GETTING DATA FROM FACEBOOK');
+        console.log("ERROR GETTING DATA FROM FACEBOOK");
         if (callback) {
           collection.success = false;
           collection.message = variableStrings.fbGettingError;
@@ -912,44 +913,44 @@ const Util = {
     LoginManager.logOut();
   },
 
-  googleLogin: async callback => {
+  googleLogin: async (callback) => {
     var collection = {};
     try {
       await GoogleSignin.hasPlayServices();
       const userInfo = await GoogleSignin.signIn();
       Util.returnGoogleUserInfo(userInfo?.user, callback);
     } catch (error) {
-      var message = '';
+      var message = "";
       collection.success = false;
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
-        console.error('GoogleSignin user cancelled the login flow ' + error);
+        console.error("GoogleSignin user cancelled the login flow " + error);
         message = variableStrings.googleLoginCancelled;
       } else if (error.code === statusCodes.IN_PROGRESS) {
-        console.error('GoogleSignin operation is in progress already ' + error);
+        console.error("GoogleSignin operation is in progress already " + error);
         message = variableStrings.googleLoginAlreadyInProcess;
       } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
         console.error(
-          'GoogleSignin play services not available or outdated ' + error,
+          "GoogleSignin play services not available or outdated " + error
         );
         message = variableStrings.googlePlayServicesNotAvailableOrOutdated;
       } else {
-        console.error('GoogleSignin error other ' + error, error.code);
+        console.error("GoogleSignin error other " + error, error.code);
       }
       collection.message = message;
       callback(collection);
     }
   },
 
-  getCurrentGoogleUserInfo: async callback => {
+  getCurrentGoogleUserInfo: async (callback) => {
     var collection = {};
     try {
       const userInfo = await GoogleSignin.signInSilently();
       Util.returnGoogleUserInfo(userInfo?.user, callback);
       console.error(
-        'GoogleSignin current userInfo ' + JSON.stringify(userInfo),
+        "GoogleSignin current userInfo " + JSON.stringify(userInfo)
       );
     } catch (error) {
-      var message = '';
+      var message = "";
       collection.success = false;
       if (error.code === statusCodes.SIGN_IN_REQUIRED) {
         // user has not signed in yet
@@ -965,15 +966,15 @@ const Util = {
 
   isGoogleSignedIn: async () => {
     const isSignedIn = await GoogleSignin.isSignedIn();
-    console.error('isGoogleSignedIn >> ' + isSignedIn);
+    console.error("isGoogleSignedIn >> " + isSignedIn);
     return isSignedIn;
   },
 
-  getCurrentGoogleUser: async callback => {
+  getCurrentGoogleUser: async (callback) => {
     const userInfo = await GoogleSignin.getCurrentUser();
     Util.returnGoogleUserInfo(userInfo?.user, callback);
     console.error(
-      'GoogleSignin current userInfo ' + JSON.stringify(currentUser),
+      "GoogleSignin current userInfo " + JSON.stringify(currentUser)
     );
     return currentUser;
   },
@@ -990,31 +991,31 @@ const Util = {
   revokeGoogleAccess: async () => {
     try {
       await GoogleSignin.revokeAccess();
-      console.log('deleted');
+      console.log("deleted");
     } catch (error) {
       console.error(error);
     }
   },
 
-  getGoogleUserInfo: async callback => {
-    var temp = '';
+  getGoogleUserInfo: async (callback) => {
+    var temp = "";
     if (await Util.isGoogleSignedIn()) {
       temp = await Util.getCurrentGoogleUser(callback);
     }
-    console.error('getGoogleUserInfo ' + JSON.stringify(temp));
+    console.error("getGoogleUserInfo " + JSON.stringify(temp));
   },
 
   returnGoogleUserInfo: async (json, callback) => {
     var collection = {};
     var temp = {};
     if (json) {
-      temp.first_name = 'givenName' in json ? json.givenName : '';
-      temp.last_name = 'familyName' in json ? json.familyName : '';
-      temp.social_id = 'id' in json ? json.id : '';
-      temp.email = 'email' in json ? json.email : '';
-      temp.login_type = 'google';
+      temp.first_name = "givenName" in json ? json.givenName : "";
+      temp.last_name = "familyName" in json ? json.familyName : "";
+      temp.social_id = "id" in json ? json.id : "";
+      temp.email = "email" in json ? json.email : "";
+      temp.login_type = "google";
       temp.device_token = await Util.getFirebaseToken();
-      temp.profile_pic = 'photo' in json ? json.photo : '';
+      temp.profile_pic = "photo" in json ? json.photo : "";
       if (callback) {
         collection.success = true;
         collection.message = variableStrings.googleLoginSuccess;
@@ -1029,69 +1030,67 @@ const Util = {
       }
     }
   },
-  getDifference: date => {
+  getDifference: (date) => {
     const today = new Date();
     const endDate = new Date(date);
     const days = parseInt((today - endDate) / (1000 * 60 * 60 * 24));
     const hours = parseInt((Math.abs(endDate - today) / (1000 * 60 * 60)) % 24);
     const minutes = parseInt(
-      (Math.abs(endDate.getTime() - today.getTime()) / (1000 * 60)) % 60,
+      (Math.abs(endDate.getTime() - today.getTime()) / (1000 * 60)) % 60
     );
     const seconds = parseInt(
-      (Math.abs(endDate.getTime() - today.getTime()) / 1000) % 60,
+      (Math.abs(endDate.getTime() - today.getTime()) / 1000) % 60
     );
     switch (true) {
       case days >= 25:
-        return moment(endDate).format('DD MMM YYYY');
+        return moment(endDate).format("DD MMM YYYY");
       case days >= 1:
-        return days + ' days ago';
+        return days + " days ago";
       case hours >= 1:
-        return hours + ' hours ago';
+        return hours + " hours ago";
       case minutes >= 1:
-        return minutes + ' minutes ago';
+        return minutes + " minutes ago";
       default:
-        return 'Just now';
+        return "Just now";
     }
   },
   truncate: (title, length) =>
-    title?.length > length ? title?.slice(0, length) + '...' : title,
-  onShare: async item => {
+    title?.length > length ? title?.slice(0, length) + "..." : title,
+  onShare: async (item) => {
     let options = {
       url: item,
-      title: 'Share via',
-      message: 'Hii',
+      title: "Share via",
+      message: "Hii",
     };
     Share.open(options)
-      .then(res => {
+      .then((res) => {
         console.log(res);
       })
-      .catch(err => {
+      .catch((err) => {
         err && console.log(err);
       });
   },
   onShareAnimalDetails: async (item, details) => {
     let options = {
       url: item,
-      title: 'Share via',
+      title: "Share via",
       message: `Hii !!${details} `,
     };
     Share.open(options)
-      .then(res => {
+      .then((res) => {
         console.log(res);
       })
-      .catch(err => {
+      .catch((err) => {
         err && console.log(err);
       });
   },
 
-
-    isHindiText : text => {
+  isHindiText: (text) => {
     const hindiRegex = /[\u0900-\u097F]/; // Regular expression for Hindi characters
     return hindiRegex.test(text);
   },
 
-
-  formatDateRange: eventDates => {
+  formatDateRange: (eventDates) => {
     if (eventDates) {
       const startDate = new Date(eventDates.start);
       const endDate = new Date(eventDates.end);
@@ -1101,69 +1100,69 @@ const Util = {
         endMonth = endDate.getMonth();
       let dateRange = [
         moment(eventDates.start)
-          .format('DD MMM YY')
-          .split(' ')
+          .format("DD MMM YY")
+          .split(" ")
           .splice(
             0,
-            startYear !== endYear ? 3 : startMonth !== endMonth ? 2 : 1,
+            startYear !== endYear ? 3 : startMonth !== endMonth ? 2 : 1
           )
-          .join(' '),
+          .join(" "),
 
-        moment(eventDates.end).format('DD MMM YY'),
+        moment(eventDates.end).format("DD MMM YY"),
       ];
       if (startDate.getDate() === endDate.getDate()) {
-        return moment(eventDates.start).format('DD MMMM YYYY');
+        return moment(eventDates.start).format("DD MMMM YYYY");
       } else {
-        return dateRange.join(' - ');
+        return dateRange.join(" - ");
       }
     } else {
-      return 'invalid date';
+      return "invalid date";
     }
   },
   paperType: () => {
     return [
-      {logo: Imp.Image.wifii, label: 'Oral Presentation', value: 'Oral'},
+      { logo: Imp.Image.wifii, label: "Oral Presentation", value: "Oral" },
       {
         logo: Imp.Image.virtual,
-        label: 'Virtual Presentation',
-        value: 'Virtual',
+        label: "Virtual Presentation",
+        value: "Virtual",
       },
-      {logo: Imp.Image.poster, label: 'Poster Presentation', value: 'Poster'},
-      {logo: Imp.Image.symposium, label: 'Symposium', value: 'Symposium'},
-      {logo: Imp.Image.workshop, label: 'Workshop', value: 'Workshop'},
+      { logo: Imp.Image.poster, label: "Poster Presentation", value: "Poster" },
+      { logo: Imp.Image.symposium, label: "Symposium", value: "Symposium" },
+      { logo: Imp.Image.workshop, label: "Workshop", value: "Workshop" },
     ];
   },
-  removeTags: str => {
-    var s = str?.replace(/(<([^>]+)>)/gi, ' ');
-    return s?.replace(/(&nbsp;)*/gm, '');
+  removeTags: (str) => {
+    var s = str?.replace(/(<([^>]+)>)/gi, " ");
+    return s?.replace(/(&nbsp;)*/gm, "");
   },
-  validateEmail: email => {
+  validateEmail: (email) => {
     return String(email)
       .toLowerCase()
       .match(
-        /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+        /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
       );
   },
   isPermitted: (array, key) =>
     array
-      ? array?.findIndex(ele => ele?.event_permission_key === key) < 0
+      ? array?.findIndex((ele) => ele?.event_permission_key === key) < 0
         ? false
         : true
       : true,
   checkScreen: () => {
-    const permissionData = useSelector(store => store?.permissionData);
+    const permissionData = useSelector((store) => store?.permissionData);
     return permissionData?.renderScreenName;
   },
 };
 
-const api = async type => {
+const api = async (type) => {
   var token = await Util.getToken();
   create({
     baseURL: constants.URL,
     headers: {
-      Accept: 'application/json',
-      'Content-Type': type,
-      Authorization: token ? Util.getToken() : '',
+      Accept: "application/json",
+      "Content-Type": type,
+      Authorization: token ? Util.getToken() : "",
     },
   });
   // if (token) {
@@ -1199,24 +1198,24 @@ const callApi = async (
   collection,
   callback,
   multipart,
-  methodPost = true,
+  methodPost = true
 ) => {
   if (await Util.isNetAvailable()) {
-    var type = 'application/json';
+    var type = "application/json";
     if (multipart) {
-      type = 'multipart/form-data';
+      type = "multipart/form-data";
     }
-    console.log(methodPost + ' =====> ', url + ' ' + collection);
+    console.log(methodPost + " =====> ", url + " " + collection);
     callApiMethod(type, url, collection, methodPost)
-      .then(res => {
-        console.log('post response =====> ', JSON.stringify(res.data));
+      .then((res) => {
+        console.log("post response =====> ", JSON.stringify(res.data));
         if (callback) {
           callback(res.data);
         }
       })
       .catch(function (error) {
         if (error.response !== undefined) {
-          console.log('post error =====> ', JSON.stringify(error.response));
+          console.log("post error =====> ", JSON.stringify(error.response));
           if (error.response.status == 401) {
           } else {
             callback(error.response);
@@ -1232,17 +1231,17 @@ const callApi_get = async (url, token) => {
   return await axios.get(url, {
     headers: {
       Authorization: token,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
   });
 };
 
 const callApi_post = async function go(url, pram, token, type) {
-  console.log('calling 2'); // Log By Mohit
+  console.log("calling 2"); // Log By Mohit
   return await axios.post(url, pram, {
     headers: {
-      Accept: 'application/json',
-      'Content-Type': type,
+      Accept: "application/json",
+      "Content-Type": type,
       Authorization: token,
     },
     crossDomain: true,
@@ -1252,8 +1251,8 @@ const callApi_post = async function go(url, pram, token, type) {
 const callApi_put = async function go(url, pram, token, type) {
   return await axios.put(url, pram, {
     headers: {
-      Accept: 'application/json',
-      'Content-Type': type,
+      Accept: "application/json",
+      "Content-Type": type,
       Authorization: token,
     },
     crossDomain: true,
@@ -1263,8 +1262,8 @@ const callApi_put = async function go(url, pram, token, type) {
 const callApi_delete = async function go(url, token, type, pram) {
   return await axios.delete(url, {
     headers: {
-      Accept: 'application/json',
-      'Content-Type': type,
+      Accept: "application/json",
+      "Content-Type": type,
       Authorization: token,
     },
     data: pram,
@@ -1275,8 +1274,8 @@ const callApi_delete = async function go(url, token, type, pram) {
 const callApi_postNoToken = async function go(url, pram, type) {
   return await axios.post(url, pram, {
     headers: {
-      Accept: 'application/json',
-      'Content-Type': type,
+      Accept: "application/json",
+      "Content-Type": type,
     },
     crossDomain: true,
   });

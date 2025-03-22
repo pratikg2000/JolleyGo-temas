@@ -36,11 +36,12 @@ export const ButtonCustom = props => {
         Style.button,
         styleView,
         {
-          bottom:0,
+          bottom: 0,
           borderRadius: 8,
           height: height,
         },
-      ]}>
+      ]}
+    >
       <View style={[Style.tbRow]}>
         {iconLeft ? (
           <Icons
@@ -54,7 +55,8 @@ export const ButtonCustom = props => {
         <Text
           numberOfLines={numberOfLines}
           style={[
-            Style.buttonText,Imp.GlobalStyle.fontSemiBold,
+            Style.buttonText,
+            Imp.GlobalStyle.fontSemiBold,
             {
               fontSize: Util.normalize(14),
               marginLeft: iconRight && Util.normalize(20),
@@ -66,7 +68,8 @@ export const ButtonCustom = props => {
               borderRadius: 8,
             },
           ]}
-          ellipsizeMode="tail">
+          ellipsizeMode="tail"
+        >
           {label}
         </Text>
         {iconRight ? (

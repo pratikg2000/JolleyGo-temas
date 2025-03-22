@@ -76,7 +76,7 @@ export const COLOR = {
     BLACK: '#000000',
     GREY: '#A9A9A9',
     BORDER_GREY: '#B5B5B5',
-    TAB_COLOR: '#1B38A5',
+    TAB_COLOR: 'white',
     BORDER_COLOR: '#7D4320',
     ButtonColor: '#26293D',
     Blue: '#2259E3',

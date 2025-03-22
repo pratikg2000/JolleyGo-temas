@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "740039736231",
-    "project_id": "leolaw-9dcf4",
-    "storage_bucket": "leolaw-9dcf4.appspot.com"
+    "project_number": "1064961439209",
+    "project_id": "abacus-d86c1",
+    "storage_bucket": "abacus-d86c1.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:740039736231:android:6b01f0ffb8a483fbd19482",
+        "mobilesdk_app_id": "1:1064961439209:android:0c13b36dba0708c4cb4778",
         "android_client_info": {
-          "package_name": "com.leolaw"
+          "package_name": "com.abacus"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyC7WhuSHG9JRdK5dk8S4sH6R9pXl0tabC0"
+          "current_key": "AIzaSyD7iv_TYaqsHB8-5Ea0i6QZz_6MMxl411I"
         }
       ],
       "services": {

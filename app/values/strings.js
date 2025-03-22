@@ -2,6 +2,8 @@ const new_password = '';
 
 
 export const constants = {
+  SIGN_IN: "login",
+
   USER_DETAILS: "/api/profileDetail",
   ACT_INTEREST: "INTEREST",
   ACT_MANAGE_EVENT: "manageEventDetail",
@@ -9,8 +11,11 @@ export const constants = {
   BOTTOMMENU: "BOTTOMMENU",
   PERMISSIONLIST: "PERMISSIONLIST",
   ACTIVE_DATE: "ACTIVE_DATE",
-  URL: "https://www.usleolaw.com/wp-json/",
+  URL: "https://abacus.webneuron.io/api/",
+  //URL: "https://devabacus.webneuron.io/api/",
+
   // URL: 'http://dev.tabelawala.com/',
+  LOG_OUT: "logout",
 
   GET_DASHBOARD: "leo-law/v1/parent-pages",
   FOOTER_ITEMS: "leo-law/v1/footer/icons",
@@ -25,7 +30,6 @@ export const constants = {
   PAGE_DATA: "leo-law/v1/page/",
 
   POST_TOKEN: "leo-law/v1/register-device",
-  SIGN_IN: "signin",
   SEND_OTP: "verify/phone/otp",
   MEETING: "meetings/",
   MEETING_MSG: "meetings/",
