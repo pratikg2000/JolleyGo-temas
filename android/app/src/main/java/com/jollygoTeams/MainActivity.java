@@ -1,4 +1,4 @@
-package com.jollygoTeams;
+package com.jollyGoTeams;
 
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;
