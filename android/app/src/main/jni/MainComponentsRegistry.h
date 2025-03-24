@@ -13,7 +13,7 @@ class MainComponentsRegistry
  public:
   // Adapt it to the package you used for your Java class.
   constexpr static auto kJavaDescriptor =
-      "Lcom/abacus/newarchitecture/components/MainComponentsRegistry;";
+      "Lcom/jollyGoTeams/newarchitecture/components/MainComponentsRegistry;";
 
   static void registerNatives();
 

@@ -1,4 +1,4 @@
-package com.abacus.newarchitecture.components;
+package com.jollyGoTeams.newarchitecture.components;
 
 import com.facebook.jni.HybridData;
 import com.facebook.proguard.annotations.DoNotStrip;

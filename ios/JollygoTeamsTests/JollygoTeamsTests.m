@@ -7,11 +7,11 @@
 #define TIMEOUT_SECONDS 600
 #define TEXT_TO_LOOK_FOR @"Welcome to React"
 
-@interface AbacusTests : XCTestCase
+@interface JollyGoTeamsTests : XCTestCase
 
 @end
 
-@implementation AbacusTests
+@implementation JollyGoTeamsTests
 
 - (BOOL)findSubviewInView:(UIView *)view matching:(BOOL (^)(UIView *view))test
 {

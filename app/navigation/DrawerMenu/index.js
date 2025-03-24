@@ -319,7 +319,7 @@ export function DrawerContent(props) {
               <Text
                 style={{ color: "black", fontSize: 22, fontWeight: "bold" }}
               >
-                Abacus
+                JollyGo Teams
               </Text>
               {/* <Image
                   resizeMode={"contain"}

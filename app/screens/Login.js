@@ -173,7 +173,7 @@ const Login = (props) => {
                 { marginBottom: Imp.Util.getHeight(2) },
               ]}
             >
-              Abacus
+              JollyGo Teams
             </Text>
 
             <View

@@ -144,7 +144,7 @@ const AppNavigationRoot = ({}) => {
                     },
                   ]}
                 >
-                  Abacus
+                  JollyGo Teams
                 </Text>
               </View>
               {/* <ImageBackground
