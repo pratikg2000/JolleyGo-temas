@@ -136,7 +136,7 @@ def reactNativeArchitectures() {
 android {
     ndkVersion rootProject.ext.ndkVersion
     compileSdk 34
-namespace 'com.jollyGoTeams'
+namespace 'com.jollygoTeams'
 buildFeatures {
     buildConfig true
 }
@@ -150,7 +150,7 @@ packagingOptions {
     }
 
     defaultConfig {
-        applicationId "com.jollyGoTeams"
+        applicationId "com.jollygoTeams"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

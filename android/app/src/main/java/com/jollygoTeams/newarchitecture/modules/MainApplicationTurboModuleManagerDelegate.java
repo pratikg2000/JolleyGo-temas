@@ -1,4 +1,4 @@
-package com.jollyGoTeams.newarchitecture.modules;
+package com.jollygoTeams.newarchitecture.modules;
 
 import com.facebook.jni.HybridData;
 import com.facebook.react.ReactPackage;
