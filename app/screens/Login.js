@@ -214,8 +214,8 @@ const Login = (props) => {
                     backgroundColor: "white",
                   }}
                   dense={false}
-                  label="Email/Franchise Code"
-                  placeholder="Email Address or Franchise Code"
+                  label="Email"
+                  placeholder="Email Address"
                   mode="outlined"
                   theme={theme}
                   direction="rtl"

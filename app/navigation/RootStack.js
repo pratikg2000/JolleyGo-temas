@@ -21,7 +21,7 @@ export const RootStackScreen = ({ userData }) => {
      <RootStack.Navigator
        screenOptions={{ animationEnabled: true, headerShown: false }}
      >
-       {userDatas ? (
+       {!userDatas ? (
          <>
            <RootStack.Screen
              name="Login"

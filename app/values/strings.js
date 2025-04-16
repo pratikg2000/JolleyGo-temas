@@ -11,7 +11,7 @@ export const constants = {
   BOTTOMMENU: "BOTTOMMENU",
   PERMISSIONLIST: "PERMISSIONLIST",
   ACTIVE_DATE: "ACTIVE_DATE",
-  URL: "https://abacus.webneuron.io/api/",
+  URL: "https://teams.thejollygo.com/api/",
   //URL: "https://devabacus.webneuron.io/api/",
 
   // URL: 'http://dev.tabelawala.com/',

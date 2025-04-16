@@ -222,19 +222,18 @@ export function DrawerContent(props) {
            // Imp.Util.deleteItem("userDetail");
            // Imp.Util.deleteItem("notificationCount");
            // Imp.Util.deleteItem("authToken");
-           dispatch(removeUserDetails(""));
-          // Imp.Util.call_Post_by_URI(
-          //   Imp.Constant.LOG_OUT,
-          //   collection,
-          //   callbackCall
-          // );
+          Imp.Util.call_Post_by_URI(
+            Imp.Constant.LOG_OUT,
+            {},
+            callbackCall
+          );
         },
       },
     ]);
   }
 
   const callbackCall = () => {
-    Util.toastMessage('Logout Successfully');
+   // Util.toastMessage("Logout Successfully");
 
     // Imp.Util.deleteItem("userDetail");
     // Imp.Util.deleteItem("notificationCount");
