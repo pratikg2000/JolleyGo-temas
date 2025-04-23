@@ -78,9 +78,10 @@ const Login = (props) => {
     // setTimeout(() => {}, 2000);
   }, [forceUpdate]);
 
-  const callback = (res) => {
+  const callback = async (res) => {
     console.log(res);
     setLoader(false);
+    await Util.setTokens(res.access_token);
 
     dispatch(addUserDetails(res));
   };

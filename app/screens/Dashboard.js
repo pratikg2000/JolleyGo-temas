@@ -35,16 +35,16 @@ import { addBottomNavList } from "../redux/slices/bottomNav";
 import { addMenuItems } from "../redux/slices/authSlice";
 import SmsListener from "react-native-android-sms-listener";
 import SmsAndroid from "react-native-get-sms-android";
+import DatePickerModel from "../component/DatePickerModel";
+import DropDownDrawerOutlet from "../component/DropDown/DropDownDrawerOutlet";
+
 const Dashboard = (props) => {
   const [loader, setLoader] = useState(false);
-  const [smsData, setSmsData] = useState([]);
-  const [smsStatus, setSmsStatus] = useState(null);
-
-  const [parentItems, setParentitems] = useState([]);
-  const [footeritems, setFooterItems] = useState([]);
-  const [menuItems, setMenuItems] = useState([]);
-
+  const [outletList, setOutletList] = useState([]);
+  const [showLevel, setShowLevel] = useState(false);
+  const [showDateModel, setShowDateModel] = useState(false);
   const dispatch = useDispatch();
+  const userData = useSelector((state) => state.auth.userDetails);
 
   const { navigate } = useNavigation();
   //Pagination
@@ -67,13 +67,38 @@ const Dashboard = (props) => {
     breedName: "",
   });
   const [totalCount, setTotalCount] = useState(0);
+  const [selectedDate, setSelectedDate] = useState("");
 
   useEffect(() => {
-  });
+    Imp.Util.call_get_with_uri_param(Imp.Constant.PROFILE, callBack);
+  }, []);
 
+  function PickDate(date) {
+    setShowDateModel(false);
+    setSelectedDate(moment(date).format("DD-MM-YYYY"));
+  }
 
+  const callBack = (res, status, code) => {
+    setLoader(false);
+    console.log("callBack Response ", res.user.outlets);
 
+    if (status) {
+      setOutletList(res?.user?.outlets);
+    } else {
+      if (code === 401 || code === "401") {
+        Util.toastMessage("Unauthenticated.");
+        // navigation.goBack();
 
+        setTimeout(() => {
+          dispatch(removeUserDetails(""));
+        }, 200);
+      }
+    }
+
+    setLoader(false);
+
+    //dispatch(addUserDetails(res));
+  };
 
   const handleEndReached = () => {
     //.log('Reached');
@@ -83,7 +108,14 @@ const Dashboard = (props) => {
     // }
   };
 
+  const pickLevelItem = (item) => {
+    console.log("clicked", item);
+    setShowLevel(!showLevel);
+    // sendRequest(item?.value);
+  };
+
   function itemTitles(item, index) {
+    console.log(item);
     return (
       <>
         <TouchableOpacity
@@ -109,7 +141,7 @@ const Dashboard = (props) => {
               },
             ]}
           >
-            {item?.body}
+            {item?.name}
           </Text>
         </TouchableOpacity>
       </>
@@ -119,7 +151,16 @@ const Dashboard = (props) => {
   return (
     <>
       <Nav Dashboard title={""} under={""} />
-
+      {showDateModel && (
+        <DatePickerModel
+          date={new Date()}
+          open={showDateModel}
+          mode="date"
+          onConfirm={PickDate}
+          onCancel={() => setShowDateModel(false)}
+          setOpen={setShowDateModel}
+        />
+      )}
       <View
         style={{
           flex: 1,
@@ -139,6 +180,173 @@ const Dashboard = (props) => {
             alignSelf: "center",
           }}
         >
+          <View
+            style={{
+              width: "100%",
+              flexDirection: "row",
+              justifyContent: "space-around",
+              marginBottom: 5,
+            }}
+          >
+            <TouchableOpacity
+              onPress={() => {
+                setShowDateModel(true);
+              }}
+              style={{
+                width: "35",
+                elevation: 5,
+                backgroundColor: "white",
+                paddingHorizontal: 15,
+                paddingVertical: 15,
+                borderRadius: 15,
+              }}
+            >
+              <Text
+                style={[
+                  Imp.GlobalStyle.fontRegular,
+                  Imp.GlobalStyle.fontBold,
+                  Imp.GlobalStyle.fontS11,
+                  Imp.GlobalStyle.textBlack,
+                ]}
+              >
+                Select Outlet
+              </Text>
+              {selectedDate && (
+                <Text
+                  style={[
+                    Imp.GlobalStyle.fontRegular,
+                    Imp.GlobalStyle.fontSemiBold,
+                    Imp.GlobalStyle.fontS10,
+                    Imp.GlobalStyle.textBlack,
+                    { textAlign: "center" },
+                  ]}
+                >
+                  {selectedDate}
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                setShowDateModel(true);
+              }}
+              style={{
+                width: "35",
+                elevation: 5,
+                backgroundColor: "white",
+                paddingHorizontal: 15,
+                paddingVertical: 15,
+                borderRadius: 15,
+              }}
+            >
+              <Text
+                style={[
+                  Imp.GlobalStyle.fontRegular,
+                  Imp.GlobalStyle.fontBold,
+                  Imp.GlobalStyle.fontS11,
+                  Imp.GlobalStyle.textBlack,
+                ]}
+              >
+                Select Date
+              </Text>
+              {selectedDate && (
+                <Text
+                  style={[
+                    Imp.GlobalStyle.fontRegular,
+                    Imp.GlobalStyle.fontSemiBold,
+                    Imp.GlobalStyle.fontS10,
+                    Imp.GlobalStyle.textBlack,
+                    { textAlign: "center" },
+                  ]}
+                >
+                  {selectedDate}
+                </Text>
+              )}
+            </TouchableOpacity>
+            {/* <View
+                    style={{
+                      width: "35",
+                      elevation: 5,
+                      backgroundColor: "white",
+                      paddingHorizontal: 15,
+                      paddingVertical: 15,
+                      borderRadius: 15,
+                    }}
+                  >
+                    <Text
+                      style={[
+                        Imp.GlobalStyle.fontRegular,
+                        Imp.GlobalStyle.fontBold,
+                        Imp.GlobalStyle.fontS11,
+                        Imp.GlobalStyle.textBlack,
+                      ]}
+                    >
+                      Date
+                    </Text>
+                    <Text
+                      style={[
+                        Imp.GlobalStyle.fontRegular,
+                        Imp.GlobalStyle.fontSemiBold,
+                        Imp.GlobalStyle.fontS10,
+                        Imp.GlobalStyle.textBlack,
+                        { textAlign: "center" },
+                      ]}
+                    >
+                      .
+                    </Text>
+                  </View> */}
+            {/* <View
+                    style={{
+                      width: "35",
+                      elevation: 5,
+                      backgroundColor: "white",
+                      paddingHorizontal: 15,
+                      paddingVertical: 15,
+                      borderRadius: 15,
+                    }}
+                  >
+                    <Text
+                      style={[
+                        Imp.GlobalStyle.fontRegular,
+                        Imp.GlobalStyle.fontBold,
+                        Imp.GlobalStyle.fontS11,
+                        Imp.GlobalStyle.textBlack,
+                      ]}
+                    >
+                      Day
+                    </Text>
+                    <Text
+                      style={[
+                        Imp.GlobalStyle.fontRegular,
+                        Imp.GlobalStyle.fontSemiBold,
+                        Imp.GlobalStyle.fontS10,
+                        Imp.GlobalStyle.textBlack,
+                        { textAlign: "center" },
+                      ]}
+                    >
+                      .
+                    </Text>
+                  </View> */}
+          </View>
+
+          {showLevel && (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "flex-end",
+                alignSelf: "flex-end",
+                position: "absolute",
+                top: Util.getHeight(30),
+              }}
+            >
+              {outletList.length > 0 && (
+                <DropDownDrawerOutlet
+                  data={outletList}
+                  pickLevelItem={pickLevelItem}
+                />
+              )}
+            </View>
+          )}
           {/* <FlatList
             scrollEnabled={true}
             nestedScrollEnabled={true}
@@ -149,8 +357,8 @@ const Dashboard = (props) => {
               alignSelf: "center",
               width: "100%",
             }}
-            data={smsData}
-            extraData={smsData}
+            data={outletList}
+            extraData={outletList}
             removeClippedSubviews={true} // Unmount components when outside of window
             updateCellsBatchingPeriod={30} // Increase time between renders
             onEndReached={handleEndReached}
@@ -184,6 +392,8 @@ const Dashboard = (props) => {
           renderItem={({item, index}) => <>{itemNav(item, index)}</>}
         />
       </View> */}
+
+     
     </>
   );
 };

@@ -16,6 +16,7 @@ export const constants = {
 
   // URL: 'http://dev.tabelawala.com/',
   LOG_OUT: "logout",
+  PROFILE: "me",
 
   GET_DASHBOARD: "leo-law/v1/parent-pages",
   FOOTER_ITEMS: "leo-law/v1/footer/icons",
