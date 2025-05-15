@@ -91,6 +91,7 @@ const Login = (props) => {
   const callback = async (res) => {
     console.log("res", res);
     setLoader(false);
+    await Util.setTokens(res.access_token);
 
     dispatch(addUserDetails(res));
     try {
