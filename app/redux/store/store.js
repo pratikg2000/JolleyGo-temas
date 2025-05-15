@@ -1,15 +1,15 @@
-import { configureStore } from '@reduxjs/toolkit';
-import authSlice from '../slices/authSlice';
+import { configureStore } from "@reduxjs/toolkit";
+import authSlice from "../slices/authSlice";
 
-import { combineReducers } from '@reduxjs/toolkit';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { persistReducer } from 'redux-persist';
-import LangSlice from '../slices/LangSlice';
-import AnimalSlice from '../slices/AnimalSlice';
-import AddFormDataSlice from '../slices/AddFormDataSlice';
-import  utilSlice  from '../slices/UtilSlice';
-import ChildCartList from '../slices/ChildCartList';
-import bottomNav from '../slices/bottomNav';
+import { combineReducers } from "@reduxjs/toolkit";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { persistReducer } from "redux-persist";
+import LangSlice from "../slices/LangSlice";
+import AnimalSlice from "../slices/AnimalSlice";
+import AddFormDataSlice from "../slices/AddFormDataSlice";
+import utilSlice from "../slices/UtilSlice";
+import ChildCartList from "../slices/ChildCartList";
+import bottomNav from "../slices/bottomNav";
 
 const rootReducer = combineReducers({
   childList: ChildCartList,
@@ -22,7 +22,7 @@ const rootReducer = combineReducers({
 });
 
 const persistConfig = {
-  key: 'root',
+  key: "root",
   storage: AsyncStorage,
 };
 
@@ -30,7 +30,7 @@ const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 const store = configureStore({
   reducer: persistedReducer,
-  middleware: getDefaultMiddleware =>
+  middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       immutableCheck: false,
       serializableCheck: false,

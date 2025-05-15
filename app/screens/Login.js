@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   Alert,
   Platform,
-  AsyncStorage,
   SafeAreaView,
   Dimensions,
 } from "react-native";
@@ -24,6 +23,8 @@ import { ShowBottomModal } from "../component/ShowModal/ShowBottomModal";
 import { Icons } from "../component/Icon/index";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import NetInfo from "@react-native-community/netinfo";
+import { scale, verticalScale } from "react-native-size-matters";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, DarkTheme, TextInput } from "react-native-paper";
 // import {GoogleSignin, statusCodes} from '@react-native-community/google-signin';
 // import {
@@ -32,11 +33,13 @@ import { ActivityIndicator, DarkTheme, TextInput } from "react-native-paper";
 //   GraphRequest,
 //   GraphRequestManager,
 // } from 'react-native-fbsdk-next';
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import CustomStatusBar from "../component/CustomStatusBar";
-import { addUserDetails } from "../redux/slices/authSlice";
+import { addUserDetails, setSelectedOutlet } from "../redux/slices/authSlice";
 import Util from "../utilities/util";
 import DeviceInfo from "react-native-device-info";
+import BackgroundImage from "../component/Background/BackgroundImage";
+import { StatusBar } from "react-native";
 
 //import {FloatingLabelInput} from 'react-native-floating-label-input';
 // import appleAuth, {
@@ -78,26 +81,43 @@ const Login = (props) => {
     // setTimeout(() => {}, 2000);
   }, [forceUpdate]);
 
-  const callback = (res) => {
-    console.log(res);
+  // const callback = (res) => {
+  //   console.log(res);
+  //   setLoader(false);
+
+  //   dispatch(addUserDetails(res));
+  // };
+
+  const callback = async (res) => {
+    console.log("res", res);
     setLoader(false);
 
     dispatch(addUserDetails(res));
+    try {
+      if (res?.access_token) {
+        // Assuming token is inside res.access_token
+        await AsyncStorage.setItem("userToken", res.access_token);
+      } else {
+        console.log("Token not found in response");
+      }
+    } catch (error) {
+      console.log("Error saving token:", error);
+    }
   };
 
   async function onSubmit() {
-    Keyboard.dismiss();
+    // Keyboard.dismiss();
     await NetInfo.fetch().then((state) => {
       try {
         if (state.isConnected) {
           const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           // if (pattern.test(email)) {
-          console.log(email);
+          // console.log(email);
           if (email.length > 0) {
             setEmailValidError(false);
             // navigate("D");
             //setLoader(true);
-            console.log("password", password);
+            // console.log("password", password);
             const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
             if (password === "") {
               setPassValidError(true);
@@ -111,7 +131,7 @@ const Login = (props) => {
               // collection.device_token = fcmToken;
               // collection.device_type = Platform.OS;
               //  setShowModal(false);
-              console.log(collection);
+              // console.log(collection);
               Imp.Util.call_Post_by_URI(
                 Imp.Constant.SIGN_IN,
                 collection,
@@ -137,35 +157,72 @@ const Login = (props) => {
     <>
       {/* {loader && <LoaderIndicator />} */}
       <SafeAreaView style={Imp.GlobalStyle.viewStyle}>
-        <CustomStatusBar />
-        <View style={Style.container}>
-          <Text
-            style={[
-              Imp.GlobalStyle.fontRegular,
-              Imp.GlobalStyle.fontS10,
-              { color: Imp.COLOR.EXTRA_COLORS.BLACK },
-              {
-                marginBottom: Imp.Util.getHeight(2),
-                position: "absolute",
-                bottom: 0,
-              },
-            ]}
-          >
-            App Version: {appversion}
-          </Text>
+        <StatusBar
+          barStyle="light-content"
+          backgroundColor="#1E5948"
+          translucent={true}
+        />
+        <BackgroundImage>
           <View
-            style={[
-              {
-                width: "98%",
-                alignSelf: "center",
-                alignItems: "center",
-                justifyContent: "center",
-                alignContent: "center",
-                marginTop: Imp.Util.getHeight(2.5),
-              },
-            ]}
+            style={{
+              // flex: 1,
+              width: "100%",
+              height: "100%",
+              justifyContent: "space-between",
+              // alignSelf: "center",
+              // alignItems: "center",
+              // justifyContent: "center",
+              // alignContent: "center",
+            }}
           >
-            <Text
+            {/* <Text
+              style={[
+                Imp.GlobalStyle.fontRegular,
+                Imp.GlobalStyle.fontS10,
+                { color: Imp.COLOR.EXTRA_COLORS.BLACK },
+                {
+                  marginBottom: Imp.Util.getHeight(2),
+                  position: "absolute",
+                  bottom: 0,
+                },
+              ]}
+            >
+              App Version: {appversion}
+            </Text> */}
+            <View
+              style={{
+                height: "40%",
+                width: "100%",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <Image
+                source={require("../assets/Images/JollyGo.png")}
+                style={{
+                  width: 200,
+                  height: 110,
+                  borderRadius: scale(10),
+                }}
+              />
+            </View>
+            {/* <View
+              style={[
+                {
+                  width: "100%",
+                  // alignSelf: "center",
+                  // alignItems: "center",
+                  // justifyContent: "center",
+                  // alignContent: "center",
+                  // marginTop: Imp.Util.getHeight(2.5),
+                  paddingBottom: verticalScale(20),
+                  backgroundColor: "white",
+                  borderTopEndRadius: scale(30),
+                  borderTopStartRadius: scale(30),
+                },
+              ]}
+            > */}
+            {/* <Text
               style={[
                 Imp.GlobalStyle.fontRegular,
                 Imp.GlobalStyle.fontS24,
@@ -174,15 +231,16 @@ const Login = (props) => {
               ]}
             >
               JollyGo Teams
-            </Text>
+            </Text> */}
 
             <View
               style={{
                 width: "100%",
                 backgroundColor: "white",
-                elevation: 5,
-                borderRadius: 20,
-                paddingHorizontal: 15,
+                alignItems: "center",
+                borderTopEndRadius: scale(30),
+                borderTopStartRadius: scale(30),
+                paddingBottom: verticalScale(30),
               }}
             >
               <Text
@@ -198,11 +256,11 @@ const Login = (props) => {
                   ,
                 ]}
               >
-                Welcome Back
+                Welcome To JollyGo Teams
               </Text>
               <View
                 style={{
-                  width: "100%",
+                  width: "90%",
                   height: 50,
                   marginTop: Imp.Util.normalize(15),
                 }}
@@ -212,10 +270,11 @@ const Login = (props) => {
                     width: "100%",
                     textAlign: "left",
                     backgroundColor: "white",
+                    // height: verticalScale(50),
                   }}
                   dense={false}
-                  label="Email"
-                  placeholder="Email Address"
+                  label="User Name"
+                  placeholder="User Name"
                   mode="outlined"
                   theme={theme}
                   direction="rtl"
@@ -235,7 +294,7 @@ const Login = (props) => {
               </View>
               <View
                 style={{
-                  width: "100%",
+                  width: "90%",
                   height: 50,
                   marginTop: Imp.Util.getHeight(5),
                 }}
@@ -246,6 +305,7 @@ const Login = (props) => {
                     width: "100%",
                     textAlign: "left",
                     backgroundColor: "white",
+                    // height: verticalScale(55),
                   }}
                   dense={false}
                   label="Password"
@@ -267,6 +327,7 @@ const Login = (props) => {
                   />
                 )}
               </View>
+
               <View
                 style={{
                   alignContent: "center",
@@ -282,15 +343,14 @@ const Login = (props) => {
                   <ActivityIndicator animating size="small" color={"black"} />
                 ) : (
                   <ButtonCustom
-                    height={45}
+                    height={verticalScale(50)}
                     label={"Sign In"}
                     onPress={() => {
                       onSubmit();
                     }}
                     styleView={[
                       {
-                        width: Imp.Util.getHeight(42),
-
+                        width: Imp.Util.getWidth(90),
                         backgroundColor: Imp.COLOR.EXTRA_COLORS.ButtonColor,
                       },
                     ]}
@@ -299,7 +359,8 @@ const Login = (props) => {
               </View>
             </View>
           </View>
-        </View>
+          {/* </View> */}
+        </BackgroundImage>
       </SafeAreaView>
     </>
   );

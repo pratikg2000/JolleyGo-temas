@@ -20,6 +20,7 @@ import Util from "../../utilities/util";
 import DeviceInfo from "react-native-device-info";
 import VersionCheck from "react-native-version-check";
 import { black } from "react-native-paper/lib/typescript/styles/colors";
+import { useNavigation } from "@react-navigation/native";
 // import {Linking} from 'react-native';
 // import VersionCheck from 'react-native-version-check';
 
@@ -206,9 +207,31 @@ export function DrawerContent(props) {
   //   // Android: "1.0" or "1.0.2-alpha.12"
   //   // Windows: ?
   // }
+  const navigation = useNavigation();
+  // function askLogout() {
+  //   //console.log(locale);
+  //   Alert.alert("Confirm", "Are you want to logout", [
+  //     {
+  //       text: "CANCEL",
+  //       onPress: () => undefined,
+  //     },
+  //     {
+  //       text: "OK",
+  //       onPress: () => {
+  //         // Util.toastMessage("Logout Successfully");
+  //         console.log("remobe dspjdkasdksjdkka");
+  //         navigation.replace("Login");
+
+  //         // Imp.Util.deleteItem("userDetail");
+  //         // Imp.Util.deleteItem("notificationCount");
+  //         // Imp.Util.deleteItem("authToken");
+  //         Imp.Util.call_Post_by_URI(Imp.Constant.LOG_OUT, {}, callbackCall);
+  //       },
+  //     },
+  //   ]);
+  // }
 
   function askLogout() {
-    //console.log(locale);
     Alert.alert("Confirm", "Are you want to logout", [
       {
         text: "CANCEL",
@@ -217,29 +240,23 @@ export function DrawerContent(props) {
       {
         text: "OK",
         onPress: () => {
-           Util.toastMessage("Logout Successfully");
-
-           // Imp.Util.deleteItem("userDetail");
-           // Imp.Util.deleteItem("notificationCount");
-           // Imp.Util.deleteItem("authToken");
-          Imp.Util.call_Post_by_URI(
-            Imp.Constant.LOG_OUT,
-            {},
-            callbackCall
-          );
+          Imp.Util.call_Post_by_URI(Imp.Constant.LOG_OUT, {}, () => {
+            dispatch(removeUserDetails(""));
+            navigation.replace("Login");
+          });
         },
       },
     ]);
   }
 
-  const callbackCall = () => {
-   // Util.toastMessage("Logout Successfully");
+  // const callbackCall = () => {
+  //   // Util.toastMessage("Logout Successfully");
 
-    // Imp.Util.deleteItem("userDetail");
-    // Imp.Util.deleteItem("notificationCount");
-    // Imp.Util.deleteItem("authToken");
-    dispatch(removeUserDetails(""));
-  };
+  //   // Imp.Util.deleteItem("userDetail");
+  //   // Imp.Util.deleteItem("notificationCount");
+  //   // Imp.Util.deleteItem("authToken");
+  //   dispatch(removeUserDetails(""));
+  // };
   changeLocale = (locale) => {
     console.log("locale");
     //console.log(locale);
@@ -339,7 +356,7 @@ export function DrawerContent(props) {
                 //toggleDrawer();
               }}
             >
-              <Image
+              {/* <Image
                 source={Imp.Image.drawer}
                 style={{
                   height: 25,
@@ -347,7 +364,7 @@ export function DrawerContent(props) {
                   alignSelf: "center",
                   tintColor: "grey",
                 }}
-              />
+              /> */}
             </TouchableOpacity>
           </View>
         </View>

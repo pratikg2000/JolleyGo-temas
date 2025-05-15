@@ -6,22 +6,32 @@ import {
   TouchableOpacity,
   Keyboard,
   Platform,
-} from 'react-native';
-import { StyleSheet } from 'react-native';
-import { Imp } from '../../BasicImport';
-import LinearGradient from 'react-native-linear-gradient';
-import { useNavigation } from '@react-navigation/native';
-import { Icons } from '../Icon';
-import CustomStatusBar from '../CustomStatusBar';
-import Util from '../../utilities/util';
-import { useSelector } from 'react-redux';
-
-const WIDTH = Dimensions.get('window').width;
+} from "react-native";
+import { StyleSheet } from "react-native";
+import { Imp } from "../../BasicImport";
+import LinearGradient from "react-native-linear-gradient";
+import { useNavigation } from "@react-navigation/native";
+import { Icons } from "../Icon";
+import CustomStatusBar from "../CustomStatusBar";
+import Util from "../../utilities/util";
+import { useSelector } from "react-redux";
+import SelectOutLet from "../../screens/SelectOutLet";
+import { scale, verticalScale } from "react-native-size-matters";
+import Entypo from "react-native-vector-icons/Entypo";
+const WIDTH = Dimensions.get("window").width;
 
 const Nav = (props) => {
   const navigation = useNavigation();
-  const { backgroundColor, color, title, navContainerStyle, NavBtn, route } = props;
-  const count = useSelector(state => state.auth.count);
+  const {
+    backgroundColor,
+    color,
+    title,
+    navContainerStyle,
+    NavBtn,
+    route,
+    text,
+  } = props;
+  const count = useSelector((state) => state.auth.count);
 
   const Dashboard = (
     <>
@@ -31,9 +41,9 @@ const Nav = (props) => {
           height: Util.getHeight(5),
           alignContent: "center",
           justifyContent: "center",
-          backgroundColor:'white',
+          backgroundColor: backgroundColor,
         }}
-        //onPress={() => navigation.navigate("App")}
+        onPress={() => navigation.navigate("App")}
       >
         <TouchableOpacity
           onPress={() => {
@@ -54,6 +64,26 @@ const Nav = (props) => {
         </TouchableOpacity>
       </View>
 
+      <TouchableOpacity
+        style={{ flexDirection: "row" }}
+        onPress={() => navigation.navigate("SelectOutLet")}
+      >
+        <Text
+          style={[
+            styles.title,
+            Imp.GlobalStyle.fontRegular,
+            Imp.GlobalStyle.fontS17,
+          ]}
+        >
+          {text}
+        </Text>
+        <Entypo
+          size={scale(20)}
+          color={"black"}
+          name="chevron-down"
+          style={{ marginTop: verticalScale(10) }}
+        />
+      </TouchableOpacity>
       <View style={styles.rightSide}>
         <TouchableOpacity
           style={[
@@ -64,7 +94,7 @@ const Nav = (props) => {
           ]}
           onPress={() => {
             // readNotification();
-           // navigation.navigate("Search");
+            navigation.navigate("EditProfile");
           }}
         >
           <Image
@@ -95,7 +125,7 @@ const Nav = (props) => {
           height: Util.getHeight(6),
           alignContent: "center",
           justifyContent: "space-between",
-          backgroundColor: "white",
+          backgroundColor: backgroundColor,
           flexDirection: "row",
           width: "55%",
         }}
@@ -109,8 +139,9 @@ const Nav = (props) => {
             tintColor: "black",
           }}
           onPress={() => {
-            Keyboard.dismiss();
-            navigation.toggleDrawer();
+            // Keyboard.dismiss();
+            // navigation.toggleDrawer();
+            navigation.goBack();
           }}
         >
           <Image
@@ -121,19 +152,19 @@ const Nav = (props) => {
               alignSelf: "center",
               justifyContent: "center",
               alignSelf: "center",
-              tintColor: "black",
+              tintColor: "white",
             }}
           />
         </TouchableOpacity>
 
         <Text
-          ellipsizeMode="tail"
+          // ellipsizeMode="tail"
           style={[
             Imp.GlobalStyle.fontMedium,
-            Imp.GlobalStyle.fontS14,
+            Imp.GlobalStyle.fontS17,
             Imp.GlobalStyle.fontSemiBold,
             Imp.GlobalStyle.textAlignVerticalCenter,
-            { color: "black" },
+            { color: "white", textAlign: "center" },
           ]}
         >
           {title}
@@ -143,12 +174,12 @@ const Nav = (props) => {
   );
   return (
     <View
-      style={[
-        navContainerStyle,
-        { backgroundColor: backgroundColor ? "black" : "black", elevation: 5 },
-      ]}
+    // style={[
+    //   navContainerStyle,
+    //   { backgroundColor: backgroundColor ? "black" : "transparent" },
+    // ]}
     >
-      <CustomStatusBar background={"black"} />
+      {/* <CustomStatusBar background={"black"} /> */}
       <View style={[styles.nav]}>
         <View style={[styles.navContent]}>
           {props.Dashboard ? Dashboard : nav}
@@ -163,66 +194,74 @@ export default Nav;
 const styles = StyleSheet.create({
   nav: {},
   navTitle: {
-    color: '#000',
+    color: "#000",
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: "600",
     paddingTop: 2,
   },
   menu: {
-    resizeMode: 'contain',
+    resizeMode: "contain",
     width: Util.getWidth(10),
     height: Util.getWidth(10),
   },
   backBtn: {
-    justifyContent: 'center',
-    alignContent: 'center',
-    alignSelf: 'center',
+    justifyContent: "center",
+    alignContent: "center",
+    alignSelf: "center",
   },
   navContent: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 15,
-    backgroundColor:'white',
-    elevation:5,borderBottomWidth:0.5,
-    borderBottomColor:'grey'
+    // backgroundColor: ,
+    // elevation: 5,
+    // borderBottomWidth: 0.5,
+    borderBottomColor: "grey",
   },
+  title: {
+    fontWeight: "700",
+    textAlign: "center",
+    marginTop: verticalScale(10),
+    color: "black",
+  },
+
   rightSide: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    alignContent:'center'
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    alignContent: "center",
   },
   iconOuter: {
     padding: 10,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     elevation: 8,
     borderRadius: 50,
     marginLeft: 10,
   },
   icon: {
-    resizeMode: 'contain',
+    resizeMode: "contain",
     width: 17,
     height: 17,
   },
   logoImage: {
     width: WIDTH * 0.2,
     height: WIDTH * 0.13,
-    resizeMode: 'contain',
+    resizeMode: "contain",
   },
   btn: {
     borderRadius: 20,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     elevation: 10,
   },
   btnText: {
-    color: '#fff',
-    textAlign: 'center',
+    color: "#fff",
+    textAlign: "center",
     paddingHorizontal: 18,
     paddingVertical: 9,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 0.5,
-    fontFamily: 'Poppins-SemiBold',
+    fontFamily: "Poppins-SemiBold",
   },
 });

@@ -1,13 +1,13 @@
-import React from 'react';
-import {Style} from './styles';
-import Util from '../../utilities/util.js';
-import {COLOR} from '../../assets/css/colors';
-import {Icons} from '../Icon/index';
-import {View, Text, TouchableOpacity} from 'react-native';
-import {GlobalStyle} from '../../assets/css/globalStyle';
-import {Imp} from '../../BasicImport';
+import React from "react";
+import { Style } from "./styles";
+import Util from "../../utilities/util.js";
+import { COLOR } from "../../assets/css/colors";
+import { Icons } from "../Icon/index";
+import { View, Text, TouchableOpacity } from "react-native";
+import { GlobalStyle } from "../../assets/css/globalStyle";
+import { Imp } from "../../BasicImport";
 
-export const ButtonCustom = props => {
+export const ButtonCustom = (props) => {
   let {
     label,
     onPress,
@@ -17,15 +17,15 @@ export const ButtonCustom = props => {
     iconRight,
     numberOfLines = 5,
     activeOpacity = 0.5,
-    iconTypeLeft = 'feather',
-    iconTypeRight = 'feather',
+    iconTypeLeft = "feather",
+    iconTypeRight = "feather",
     iconColorLeft = COLOR.EXTRA_COLORS.WHITE,
     iconColorRight = COLOR.EXTRA_COLORS.WHITE,
     iconLeftStyle,
     iconRightStyle,
     iconLeftSize = 15,
     iconRightSize = 15,
-    height
+    height,
   } = props;
   return (
     <TouchableOpacity
@@ -39,6 +39,7 @@ export const ButtonCustom = props => {
           bottom: 0,
           borderRadius: 8,
           height: height,
+          // width: width,
         },
       ]}
     >
@@ -87,13 +88,14 @@ export const ButtonCustom = props => {
 };
 
 export function LinkButton(props) {
-  let {style, onPress, label, textStyle, activeOpacity = 1} = props;
+  let { style, onPress, label, textStyle, activeOpacity = 1 } = props;
 
   return (
     <TouchableOpacity
       activeOpacity={activeOpacity}
       onPress={onPress}
-      style={[GlobalStyle.justifyCenter, style]}>
+      style={[GlobalStyle.justifyCenter, style]}
+    >
       <Text
         style={[
           GlobalStyle.fontBold,
@@ -103,15 +105,24 @@ export function LinkButton(props) {
           textStyle,
         ]}
         numberOfLines={1}
-        ellipsizeMode="tail">
+        ellipsizeMode="tail"
+      >
         {label}
       </Text>
     </TouchableOpacity>
   );
 }
 export function SubmitButton(props) {
-  let {style, onPress, label, textStyle, height, width, borderRadius, margin} =
-    props;
+  let {
+    style,
+    onPress,
+    label,
+    textStyle,
+    height,
+    width,
+    borderRadius,
+    margin,
+  } = props;
 
   return (
     <TouchableOpacity
@@ -121,19 +132,21 @@ export function SubmitButton(props) {
         width: width,
         height: height,
         margin: margin,
-        alignSelf: 'center',
-        justifyContent: 'center',
+        alignSelf: "center",
+        justifyContent: "center",
         elevation: 5,
-        backgroundColor: '#6082B6',
+        backgroundColor: "#6082B6",
         borderRadius: borderRadius,
-      }}>
+      }}
+    >
       <Text
         style={{
-          justifyContent: 'center',
-          alignSelf: 'center',
-          color: 'white',
+          justifyContent: "center",
+          alignSelf: "center",
+          color: "white",
           fontSize: 20,
-        }}>
+        }}
+      >
         {label}
       </Text>
     </TouchableOpacity>
@@ -141,7 +154,7 @@ export function SubmitButton(props) {
 }
 
 export function ErrorText(props) {
-  let {label, textStyle} = props;
+  let { label, textStyle } = props;
   return (
     <Text
       style={[
@@ -149,10 +162,53 @@ export function ErrorText(props) {
         GlobalStyle.fontSmall,
         GlobalStyle.textRed,
         GlobalStyle.mt2,
-        {width: '90%'},
+        { width: "90%" },
         textStyle,
-      ]}>
+      ]}
+    >
       {label}
     </Text>
+  );
+}
+export function ActionButton(props) {
+  let {
+    style,
+    onPress,
+    label,
+    textStyle,
+    height,
+    width,
+    borderRadius,
+    disabled,
+    margin,
+  } = props;
+
+  return (
+    <TouchableOpacity
+      onPress={props.onPress}
+      disabled={disabled}
+      style={{
+        opacity: disabled ? 0.5 : 0.9,
+        width: width,
+        height: height,
+        margin: margin,
+        alignSelf: "center",
+        justifyContent: "center",
+        elevation: 5,
+        backgroundColor: "#070B1F",
+        borderRadius: borderRadius,
+      }}
+    >
+      <Text
+        style={{
+          justifyContent: "center",
+          alignSelf: "center",
+          color: "white",
+          fontSize: 20,
+        }}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
   );
 }

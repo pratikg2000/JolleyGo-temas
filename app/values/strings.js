@@ -1,8 +1,19 @@
-const new_password = '';
-
+const new_password = "";
 
 export const constants = {
   SIGN_IN: "login",
+  ME: "me",
+  PENDING_TASKS: "pending-tasks",
+  ACTIVITY_UPLOAD: "activity-upload",
+  UPDATE_PASSWORD: "update-password",
+  UPDATE_PROFILE: "update-profile",
+  LOG_OUT: "logout",
+  GET_TASK_BY_OUTLET: "get-tasks-by-outlet",
+  GET_TASK_ACTIVITY: "get-task-activity/detail",
+  GET_ACTIVITY_LIST: "get-activity-list",
+  UPDATE_ACTIVITY_STATUS: "update-activity-status",
+  REDO_ACTIVITY_UPLOAD: "redo-activity-upload",
+  UPDATE_REMARK: "update-remark",
 
   USER_DETAILS: "/api/profileDetail",
   ACT_INTEREST: "INTEREST",
@@ -15,7 +26,6 @@ export const constants = {
   //URL: "https://devabacus.webneuron.io/api/",
 
   // URL: 'http://dev.tabelawala.com/',
-  LOG_OUT: "logout",
 
   GET_DASHBOARD: "leo-law/v1/parent-pages",
   FOOTER_ITEMS: "leo-law/v1/footer/icons",
@@ -79,7 +89,7 @@ export const constants = {
   READ_NOTIFICATION: "/api/readNotification",
   ONBOARDING_PHONE_UPDATE: "onboarding/phoneUpdate",
   GET_USERS: "users",
-  UPDATE_PROFILE: "/api/updateProfile",
+  // UPDATE_PROFILE: "/api/updateProfile",
   UPDATE_LANG: "/api/updateLanguage",
 
   CONATCT_US: "/api/contactUs",

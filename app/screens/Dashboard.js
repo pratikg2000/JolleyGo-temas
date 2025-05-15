@@ -1,326 +1,530 @@
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  Linking,
-  TextInput,
-  Platform,
-  RefreshControl,
-  ScrollView,
-  PermissionsAndroid,
+  SafeAreaView,
+  Image,
+  FlatList,
+  StatusBar,
+  Animated,
 } from "react-native";
-
-import React, { useState, useEffect } from "react";
-import CustomStatusBar from "../component/CustomStatusBar";
 import { Imp } from "../BasicImport";
-import { Style } from "./Style";
-import { BannerSlider } from "../component/Banner/Banner";
-import Search from "../component/Search/Search";
-import { LoaderIndicator, NoData } from "../component/loader";
-// import PostFilter from '../component/PostFilter/PostFilter';
-// import ListCard from '../component/Testimonial/ListCard';
-// import Tips from '../component/Testimonial/Tips';
-import Util from "../utilities/util";
 import { useDispatch, useSelector } from "react-redux";
-import Toast from "react-native-simple-toast";
-import { useNavigation } from "@react-navigation/native";
-import Nav from "../component/Nav/Nav";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import AntDesign from "react-native-vector-icons/AntDesign";
+import Entypo from "react-native-vector-icons/Entypo";
+import { scale, verticalScale } from "react-native-size-matters";
+import moment from "moment";
+import CustomStatusBar from "../component/CustomStatusBar";
+import Last30DaysSelector from "../component/Date/Last30DaysSelector";
+import BackgroundImage from "../component/Background/BackgroundImage";
+import TabScreen from "../navigation/DashboardTopTab";
+import { logout } from "../redux/slices/authSlice";
+import store from "../redux/store/store";
 
-import { Image } from "react-native";
-import { BlurView } from "@react-native-community/blur";
-
-import { FlatList } from "react-native-gesture-handler";
-import { addBottomNavList } from "../redux/slices/bottomNav";
-import { addMenuItems } from "../redux/slices/authSlice";
-import SmsListener from "react-native-android-sms-listener";
-import SmsAndroid from "react-native-get-sms-android";
 const Dashboard = (props) => {
-  const [loader, setLoader] = useState(false);
-  const [smsData, setSmsData] = useState([]);
-  const [smsStatus, setSmsStatus] = useState(null);
+  const selectedOutlet = useSelector((state) => state.auth.selectedOutlet);
+  const userDetails = useSelector((state) => state.auth.userDetails);
+  const outletid = selectedOutlet.id;
+  const name = selectedOutlet.name;
+  const [taskList, setTaskList] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const navigation = useNavigation();
+  const [selectedDate, setSelectedDate] = useState(null);
 
-  const [parentItems, setParentitems] = useState([]);
-  const [footeritems, setFooterItems] = useState([]);
-  const [menuItems, setMenuItems] = useState([]);
+  const flatListRef = useRef(null);
 
-  const dispatch = useDispatch();
-
-  const { navigate } = useNavigation();
-  //Pagination
-  const [pagination, setPagination] = useState({
-    limit: 10,
-    page: 1,
-    isReload: false,
-  });
-  const [filter, setFilter] = useState({
-    animal_type_id: "",
-    breedId: "",
-    breedName: "",
-    priceType: "",
-    priceHeading: "",
-    showFilter: false,
-    lat: "",
-    long: "",
-    filterType: "latest",
-    animalName: "",
-    breedName: "",
-  });
-  const [totalCount, setTotalCount] = useState(0);
-
-  useEffect(() => {
-  });
-
-
-
-
-
-  const handleEndReached = () => {
-    //.log('Reached');
-    // console.log(totalCount, animalData?.animals?.length);
-    // if (totalCount > animalData?.animals?.length && !FilterLoding) {
-    //   setcurFilter({...curFilter, page: curFilter.page + 1});
-    // }
+  const handleSelectDate = (date) => {
+    setSelectedDate(date);
   };
 
-  function itemTitles(item, index) {
-    return (
-      <>
-        <TouchableOpacity
-          onPress={() => {}}
-          style={{
-            borderRadius: 10,
-            width: "95%",
-            margin: 10,
-            borderWidth: 1,
-            paddingVertical: 5,
-            borderColor: "grey",
-            justifyContent: "center",
-          }}
-        >
-          <Text
-            style={[
-              Imp.GlobalStyle.fontSemiBold,
-              {
-                color: "black",
-                fontSize: Util.normalize(10),
-                width: "100%",
-                paddingHorizontal: 10,
-              },
-            ]}
+  useEffect(() => {
+    if (selectedDate) {
+      fetchTaskList();
+    }
+  }, [selectedDate, outletid]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const timeout = setTimeout(() => {
+        if (selectedDate && outletid) {
+          fetchTaskList();
+        }
+      }, 100);
+      return () => clearTimeout(timeout);
+    }, [selectedDate, outletid])
+  );
+
+  const fetchTaskList = async () => {
+    try {
+      if (!selectedDate) return;
+      setLoading(true);
+      setTaskList([]);
+      const formattedDate = moment(selectedDate).format("YYYY-MM-DD");
+      const queryParams = `${outletid}/${formattedDate}`;
+      const fullUrl = `${Imp.Constant.GET_TASK_BY_OUTLET}/${queryParams}`;
+
+      Imp.Util.call_Get_by_URI(fullUrl, (response, success) => {
+        if (success && response) {
+          if (response?.message === "Unauthenticated") {
+            store.dispatch(logout());
+            navigation.reset({
+              index: 0,
+              routes: [{ name: "Login" }],
+            });
+            return;
+          }
+          const taskLists = response.data || [];
+          setTaskList(taskLists);
+        } else {
+          setTaskList([]);
+        }
+        setLoading(false);
+      });
+    } catch (error) {
+      console.log("Error fetching tasks:", error?.message);
+      setLoading(false);
+      setTaskList([]);
+    }
+  };
+
+  const openTaskScreen = (id, title, scheduled_at) => {
+    navigation.navigate("TaskScreen", {
+      taskId: id,
+      taskName: title,
+      taskTime: scheduled_at,
+    });
+    console.log("All", id, title, scheduled_at);
+  };
+
+  const redoTask = (id, title, scheduled_times) => {
+    navigation.navigate("TaskRedoScreen", {
+      taskId: id,
+      taskName: title,
+      taskTime: scheduled_times,
+    });
+    console.log("All", id, title, scheduled_times);
+  };
+
+  const taskView = (id, title, scheduled_times) => {
+    navigation.navigate("CompleteTaskView", {
+      taskId: id,
+      taskName: title,
+      taskTime: scheduled_times,
+    });
+    console.log("all", id, title, scheduled_times);
+  };
+
+  const SkeletonItem = () => (
+    <Animated.View style={[styles.skeletonItem]}>
+      <View style={styles.skeletonLine} />
+      <View style={[styles.skeletonLine, { width: "70%" }]} />
+      <View style={[styles.skeletonLine, { width: "50%", marginTop: 10 }]} />
+    </Animated.View>
+  );
+
+  const SkeletonLoader = () => (
+    <View style={styles.skeletonContainer}>
+      {[...Array(5)].map((_, index) => (
+        <SkeletonItem key={index} />
+      ))}
+    </View>
+  );
+
+  const renderTaskItem = useMemo(() => {
+    return ({ item, index }) => (
+      <View
+        style={{
+          backgroundColor: "#f2f2f2",
+          flex: 1,
+          borderTopStartRadius: index === 0 ? 30 : 0,
+          borderTopEndRadius: index === 0 ? 30 : 0,
+          height: "100%",
+          marginTop: -30,
+        }}
+      >
+        {item.status === "completed" ? (
+          <TouchableOpacity
+            onPress={() =>
+              taskView(item.id, item?.task?.title, item?.task?.scheduled_times)
+            }
+            style={styles.taskBox}
           >
-            {item?.body}
-          </Text>
-        </TouchableOpacity>
-      </>
+            <View>
+              <Text
+                numberOfLines={2}
+                ellipsizeMode="tail"
+                style={[
+                  styles.taskTitle,
+                  Imp.GlobalStyle.fontRegular,
+                  Imp.GlobalStyle.fontS16,
+                ]}
+              >
+                {item?.task?.title}
+              </Text>
+              <View style={{ flexDirection: "row" }}>
+                <AntDesign
+                  name={"clockcircleo"}
+                  size={scale(15)}
+                  color={"grey"}
+                  style={{ marginVertical: scale(6) }}
+                />
+                <Text
+                  style={[
+                    styles.taskTime,
+                    Imp.GlobalStyle.fontRegular,
+                    Imp.GlobalStyle.fontS14,
+                    { marginLeft: scale(5) },
+                  ]}
+                >
+                  {moment(item?.scheduled_at).format("hh:mm A")}
+                </Text>
+              </View>
+              <View>
+                {Array.isArray(item.status_tags) &&
+                  item.status_tags.length > 0 && (
+                    <View style={{ flexDirection: "row" }}>
+                      {item.status_tags.map((tag, i) => (
+                        <View
+                          key={i}
+                          style={[
+                            {
+                              backgroundColor: `#${tag.color}`,
+                              flexDirection: "row",
+                              borderWidth: 1,
+                              borderRadius: scale(5),
+                              // width: scale(80),
+                              borderColor: "lightgrey",
+                              marginRight: scale(5),
+                              padding: 5,
+                            },
+                          ]}
+                        >
+                          <Text style={styles.tagText}>{tag.name}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+              </View>
+            </View>
+          </TouchableOpacity>
+        ) : item?.redo === 1 ? (
+          <TouchableOpacity
+            onPress={() =>
+              redoTask(item.id, item?.task?.title, item?.task?.scheduled_times)
+            }
+            style={styles.taskBox}
+          >
+            <View>
+              <Text
+                numberOfLines={2}
+                ellipsizeMode="tail"
+                style={[
+                  styles.taskTitle,
+                  Imp.GlobalStyle.fontRegular,
+                  Imp.GlobalStyle.fontS16,
+                ]}
+              >
+                {item?.task?.title}
+              </Text>
+              <View style={{ flexDirection: "row" }}>
+                <AntDesign
+                  name={"clockcircleo"}
+                  size={scale(15)}
+                  color={"grey"}
+                  style={{ marginVertical: scale(6) }}
+                />
+                <Text
+                  style={[
+                    styles.taskTime,
+                    Imp.GlobalStyle.fontRegular,
+                    Imp.GlobalStyle.fontS14,
+                    { marginLeft: scale(5) },
+                  ]}
+                >
+                  {moment(item?.scheduled_at).format("hh:mm A")}
+                </Text>
+              </View>
+              <View>
+                {Array.isArray(item.status_tags) &&
+                  item.status_tags.length > 0 && (
+                    <View style={{ flexDirection: "row" }}>
+                      {item.status_tags.map((tag, i) => (
+                        <View
+                          key={i}
+                          style={[
+                            {
+                              backgroundColor: `#${tag.color}`,
+                              flexDirection: "row",
+                              borderWidth: 1,
+                              borderRadius: scale(5),
+                              // width: scale(80),
+                              borderColor: "lightgrey",
+                              marginRight: scale(5),
+                              padding: 5,
+                            },
+                          ]}
+                        >
+                          <Text style={styles.tagText}>{tag.name}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+              </View>
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={() =>
+              openTaskScreen(item.id, item?.task?.title, item.scheduled_at)
+            }
+            style={styles.taskBox}
+          >
+            <View>
+              <Text
+                numberOfLines={2}
+                ellipsizeMode="tail"
+                style={[
+                  styles.taskTitle,
+                  Imp.GlobalStyle.fontRegular,
+                  Imp.GlobalStyle.fontS16,
+                ]}
+              >
+                {item?.task?.title}
+              </Text>
+              <View style={{ flexDirection: "row" }}>
+                <AntDesign
+                  name={"clockcircleo"}
+                  size={scale(15)}
+                  color={"grey"}
+                  style={{ marginVertical: scale(6) }}
+                />
+                <Text
+                  style={[
+                    styles.taskTime,
+                    Imp.GlobalStyle.fontRegular,
+                    Imp.GlobalStyle.fontS14,
+                    { marginLeft: scale(5) },
+                  ]}
+                >
+                  {moment(item?.scheduled_at).format("hh:mm A")}
+                </Text>
+              </View>
+              <View>
+                {Array.isArray(item.status_tags) &&
+                  item.status_tags.length > 0 && (
+                    <View style={{ flexDirection: "row" }}>
+                      {item.status_tags.map((tag, i) => (
+                        <View
+                          key={i}
+                          style={[
+                            {
+                              backgroundColor: `#${tag.color}`,
+                              flexDirection: "row",
+                              borderWidth: 1,
+                              borderRadius: scale(5),
+                              // width: scale(80),
+                              borderColor: "lightgrey",
+                              marginRight: scale(5),
+                              padding: 5,
+                            },
+                          ]}
+                        >
+                          <Text style={styles.tagText}>{tag.name}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+              </View>
+            </View>
+          </TouchableOpacity>
+        )}
+      </View>
     );
-  }
+  }, []);
+
+  const ListHeader = () => (
+    <BackgroundImage>
+      <View
+        style={{
+          // marginHorizontal: scale(20),
+          paddingHorizontal: scale(15),
+          marginBottom: 50,
+          width: "100%",
+        }}
+      >
+        <View style={{ paddingTop: 50, flexDirection: "row" }}>
+          <View>
+            <Image
+              source={require("../assets/Images/users.png")}
+              style={{ width: 50, height: 50 }}
+            />
+          </View>
+          <View style={{ marginHorizontal: 20 }}>
+            <Text
+              style={[
+                Imp.GlobalStyle.fontRegular,
+                Imp.GlobalStyle.fontS15,
+                { color: "white" },
+              ]}
+            >
+              Welcome back
+            </Text>
+            <Text
+              style={[
+                Imp.GlobalStyle.fontRegular,
+                Imp.GlobalStyle.fontS18,
+                { color: "white", fontWeight: "700" },
+              ]}
+            >
+              {userDetails?.user?.name || "null"}
+            </Text>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          onPress={() => navigation.navigate("SelectOutLet")}
+          style={styles.chooseOutLet}
+        >
+          <View style={{ flexDirection: "row" }}>
+            <View style={{ flexDirection: "column" }}>
+              <Text
+                style={[
+                  Imp.GlobalStyle.fontRegular,
+                  Imp.GlobalStyle.fontS15,
+                  { color: "black", fontWeight: "600" },
+                ]}
+              >
+                {selectedOutlet.name}
+              </Text>
+              <Text
+                style={[
+                  Imp.GlobalStyle.fontRegular,
+                  Imp.GlobalStyle.fontS15,
+                  { color: "black", fontWeight: "600" },
+                ]}
+              >
+                {selectedOutlet.address}
+              </Text>
+            </View>
+          </View>
+          <Entypo size={scale(20)} color={"black"} name="chevron-small-right" />
+        </TouchableOpacity>
+
+        <View style={{ marginTop: scale(20) }}>
+          <Last30DaysSelector
+            selectedDate={selectedDate}
+            onSelectDate={handleSelectDate}
+          />
+        </View>
+      </View>
+    </BackgroundImage>
+  );
 
   return (
-    <>
-      <Nav Dashboard title={""} under={""} />
-
+    <SafeAreaView style={Imp.GlobalStyle.viewStyle}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor="#1E5948"
+        translucent={true}
+      />
       <View
         style={{
           flex: 1,
-          width: "100%",
-          height: "100%",
-          justifyContent: "center",
-          backgroundColor: "white",
-          alignSelf: "center",
         }}
       >
-        <View
-          style={{
-            flex: 1,
-            width: "98%",
-            justifyContent: "center",
-            backgroundColor: "white",
-            alignSelf: "center",
-          }}
-        >
-          {/* <FlatList
-            scrollEnabled={true}
-            nestedScrollEnabled={true}
-            contentContainerStyle={{
-              flex: 1,
-              marginTop: 10,
-              marginBottom: 20,
-              alignSelf: "center",
-              width: "100%",
-            }}
-            data={smsData}
-            extraData={smsData}
-            removeClippedSubviews={true} // Unmount components when outside of window
-            updateCellsBatchingPeriod={30} // Increase time between renders
-            onEndReached={handleEndReached}
-            onEndReachedThreshold={4}
-            keyExtractor={(item, index) => index.toString()}
-            renderItem={({ item, index }) => <>{itemTitles(item)}</>}
-          /> */}
-        </View>
-      </View>
-
-      {/* <View
-        style={{
-          height:
-            Platform.OS === 'android' ? Util.getHeight(8) : Util.getHeight(9),
-          backgroundColor: '#142569',
-          flexDirection: 'row',
-        }}>
         <FlatList
-          showsHorizontalScrollIndicator={false}
-          horizontal={true}
-          scrollEnabled={true}
-          nestedScrollEnabled={true}
+          data={taskList}
+          keyExtractor={(item) => item.id.toString()}
           contentContainerStyle={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
             flexGrow: 1,
-            backgroundColor: '#142569',
+            paddingTop: scale(10),
           }}
-          data={footeritems}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={({item, index}) => <>{itemNav(item, index)}</>}
+          showsVerticalScrollIndicator={false}
+          renderItem={renderTaskItem}
+          ListHeaderComponent={ListHeader}
+          ListFooterComponentStyle={{ paddingBottom: 20 }}
+          ListEmptyComponent={
+            loading ? (
+              <SkeletonLoader />
+            ) : (
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No Task Available</Text>
+              </View>
+            )
+          }
         />
-      </View> */}
-    </>
+      </View>
+    </SafeAreaView>
   );
 };
 
-export default Dashboard;
 const styles = StyleSheet.create({
-  mainView: {
-    flex: 1,
-    justifyContent: "center",
+  chooseOutLet: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
+    backgroundColor: "#f2f2f2",
+    padding: scale(10),
+    marginTop: scale(15),
+    borderRadius: scale(10),
   },
-  splashLogo: {
-    height: Imp.Util.getHeight(30),
-    width: Imp.Util.getWidth(50),
-  },
-  container: {
-    width: "100%",
-    // paddingBottom: Imp.Util.getHeight(5),
-  },
-
-  logoStyleStatic: {
-    height: Imp.Util.getHeight(15),
-    width: Imp.Util.getWidth(15),
-  },
-  logoStyle: {
-    height: Imp.Util.getHeight(350),
-    width: Imp.Util.getWidth(350),
-  },
-  slide: {
-    flex: 1, // Take up all screen
-    height: "20%",
+  taskBox: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     backgroundColor: "white",
-    alignItems: "center", // Center horizontally
+    padding: scale(10),
+    marginTop: scale(10),
+    marginBottom: 30,
+    borderRadius: scale(10),
+    marginHorizontal: scale(15),
+    flex: 1,
+    height: "100%",
   },
-  text: {
+  taskTitle: {
     color: "black",
-    fontSize: Imp.Util.normalize(15),
-    textAlign: "center",
   },
-  button: {
-    color: Imp.COLOR.EXTRA_COLORS.WHITE,
-    fontFamily: "Avenir",
-    fontSize: Imp.Util.normalize(14),
-    textAlign: "center",
-    padding: Imp.Util.normalize(5),
-    backgroundColor: Imp.COLOR.APP_THEME,
-    paddingHorizontal: Imp.Util.normalize(10),
-    position: "absolute",
-    alignSelf: "center",
-    width: Imp.Util.getWidth(30),
-    bottom: Imp.Util.normalize(40),
-    zIndex: 100000,
+  taskTime: {
+    color: "#777",
+    marginTop: verticalScale(4),
   },
-  call: {
-    justifyContent: "center",
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#f4b43b",
-    borderRadius: 20,
-    margin: 10,
-    overflow: "hidden",
-    width: Imp.Util.getWidth(30),
-    height: Imp.Util.getWidth(10),
+  skeletonContainer: {
+    backgroundColor: "#f2f2f2",
+    flex: 1,
+    borderTopStartRadius: 30,
+    borderTopEndRadius: 30,
+    paddingTop: 15,
+    marginTop: -30,
   },
-  profileBtn: {
-    fontFamily: "Poppins-Regular",
-    includeFontPadding: false,
-    textAlign: "center",
-    fontSize: 12,
-    fontWeight: "900",
-    color: "#fff",
-  },
-  filterLogo: {
-    width: 10,
-    height: 10,
-    marginLeft: 5,
-    resizeMode: "contain",
-  },
-  sortStyle: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    alignContent: "center",
-    height: Util.getHeight(3),
+  skeletonItem: {
+    backgroundColor: "#e0e0e0",
+    padding: 15,
+    marginHorizontal: 15,
+    marginBottom: 10,
     borderRadius: 10,
-    backgroundColor: "white",
-    elevation: 5,
-    paddingLeft: 10,
-    paddingRight: 10,
-
-    marginLeft: 5,
-    shadowColor: "grey",
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
   },
-  modalView: {
-    flex: 1,
-    borderRadius: 5,
-    marginHorizontal: 1,
-    marginVertical: 5,
-    paddingHorizontal: 10,
-    alignContent: "center",
-    elevation: 4,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "white",
-    width: Util.getHeight(18.5),
-    shadowColor: "grey",
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
-
-    height: Util.getHeight(3),
-    flexDirection: "row",
-    alignContent: "center",
-    alignItems: "center",
-  },
-  textInputOuter: {
-    flexDirection: "row",
-    height: 40,
-    width: "95%",
-    borderWidth: 1,
-    borderColor: Imp.COLOR.EXTRA_COLORS.GREY,
-    borderRadius: 20,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "center",
-  },
-  txtInput: {
-    fontFamily: "Poppins-Regular",
-    includeFontPadding: false,
+  skeletonLine: {
+    backgroundColor: "#b0b0b0",
+    height: 12,
+    borderRadius: 4,
+    marginBottom: 8,
     width: "90%",
-    height: Util.getHeight(5),
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#f2f2f2",
+    borderTopStartRadius: 30,
+    borderTopEndRadius: 30,
+    marginTop: -30,
+  },
+  emptyText: {
     color: "black",
-    paddingLeft: 15,
-    fontSize: 11,
-    textAlignVertical: "center",
+    fontSize: 16,
   },
 });
+
+export default Dashboard;

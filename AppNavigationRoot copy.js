@@ -104,7 +104,7 @@ const AppNavigationRoot = ({}) => {
 
   useEffect(() => {
     // ... listen if connected, purchaseHistory and subscriptions exist
-     console.log("purchase History Response ", purchaseHistory);
+    console.log("purchase History Response ", purchaseHistory);
     if (
       purchaseHistory.find(
         (x) => x.productId === (subscriptionSkus[0] || subscriptionSkus[1])
@@ -160,27 +160,27 @@ const AppNavigationRoot = ({}) => {
 
               return;
             } else {
-             try {
-               if (currentPurchase?.productId) {
-                 await finishTransaction({
-                   purchase: currentPurchase,
-                   isConsumable: true,
-                 });
-               }
-             } catch (error) {
-               console.log("error", error);
-               if (error instanceof PurchaseError) {
-                 errorLog({
-                   message: `[${error.code}]: ${error.message}`,
-                   error,
-                 });
-               } else {
-                 errorLog({ message: "handleBuyProduct", error });
-               }
-             }
-             console.log("first Reciept Found Android");
+              try {
+                if (currentPurchase?.productId) {
+                  await finishTransaction({
+                    purchase: currentPurchase,
+                    isConsumable: true,
+                  });
+                }
+              } catch (error) {
+                console.log("error", error);
+                if (error instanceof PurchaseError) {
+                  errorLog({
+                    message: `[${error.code}]: ${error.message}`,
+                    error,
+                  });
+                } else {
+                  errorLog({ message: "handleBuyProduct", error });
+                }
+              }
+              console.log("first Reciept Found Android");
 
-             setSubDetails(true);
+              setSubDetails(true);
             }
           } else {
             console.log("first Reciept Not Found");

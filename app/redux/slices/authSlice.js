@@ -1,8 +1,25 @@
-import {createSlice} from '@reduxjs/toolkit';
+import { createSlice } from "@reduxjs/toolkit";
+const initialState = {
+  selectedOutlet: {
+    id: null,
+    name: null,
+  },
+  userDetails: null,
+  taskList: [],
+  token: null,
+};
 
 export const authSlice = createSlice({
-  name: 'auth',
-  initialState: {},
+  name: "auth",
+  initialState,
+  // : {
+  //   selectedOutlet: {
+  //     id: null,
+  //     name: null,
+  //   },
+  //   userDetails: null,
+  //   taskList: [],
+  // },
   reducers: {
     addUserDetails(state, action) {
       state.userDetails = action.payload;
@@ -10,6 +27,11 @@ export const authSlice = createSlice({
 
     addToken(state, action) {
       state.token = action.payload;
+      AsyncStorage.setItem("userToken", action.payload);
+    },
+    removeToken(state) {
+      state.token = null;
+      AsyncStorage.removeItem("userToken");
     },
 
     removeUserDetails(state, action) {
@@ -46,6 +68,19 @@ export const authSlice = createSlice({
     getMenuItems(state, action) {
       state.menuItems = action.payload;
     },
+    setSelectedOutlet(state, action) {
+      state.selectedOutlet = action.payload;
+    },
+    setTaskList(state, action) {
+      state.taskList = action.payload;
+    },
+    resetState(state) {
+      return initialState;
+    },
+    logout: (state) => {
+      state.userDetails = null;
+      state.selectedOutlet = null;
+    },
   },
 });
 export const {
@@ -62,6 +97,11 @@ export const {
   setAnimalShareID,
   versionCheck,
   setInitUserCheck,
+  setSelectedOutlet,
+  setTaskList,
+  resetState,
+  removeToken,
+  logout,
 } = authSlice.actions;
 
 export default authSlice.reducer;

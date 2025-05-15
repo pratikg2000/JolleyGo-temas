@@ -2,28 +2,27 @@ import {
   StyleSheet,
   Text,
   View,
-  I18nManager,
-  Image,
-  Switch,
+  ScrollView,
+  TouchableOpacity,
+  SafeAreaView,
+  StatusBar,
   Alert,
-  ImageBackground,
 } from "react-native";
-import React, { useEffect, useRef, useState } from "react";
-import CustomStatusBar from "../component/CustomStatusBar";
+import React, { useState } from "react";
+import BackgroundImage from "../component/Background/BackgroundImage";
 import { Imp } from "../BasicImport";
-import { Icon, CheckBox } from "@rneui/base";
+import { DarkTheme, TextInput } from "react-native-paper";
+import { verticalScale, scale } from "react-native-size-matters";
 import { useNavigation } from "@react-navigation/native";
-import { ScrollView, TouchableOpacity } from "react-native-gesture-handler";
-import LangComponent from "../component/ListItems/LangComponent";
-import { ButtonCustom, ErrorText, SubmitButton } from "../component/Button";
-import Util from "../utilities/util";
 import { useDispatch, useSelector } from "react-redux";
-import { setLanguage } from "../redux/slices/LangSlice";
-import LinearGradient from "react-native-linear-gradient";
-import { LoaderIndicator } from "../component/loader";
-import Nav from "../component/Nav/Nav";
-import VideoPlayer from "react-native-video-controls";
-import { ActivityIndicator, DarkTheme, TextInput } from "react-native-paper";
+import Util from "../utilities/util";
+import {
+  removeUserDetails,
+  resetState,
+  setSelectedOutlet,
+} from "../redux/slices/authSlice";
+import { ToastAndroid } from "react-native";
+import { constants } from "../values/strings";
 
 const EditProfile = () => {
   const navigation = useNavigation();
@@ -44,381 +43,412 @@ const EditProfile = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [, forceUpdate] = useState();
-
   const [name, setName] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const validateForm = () => {
-    // Validate current password
+    let isValid = true;
+
     if (!currentPassword.trim()) {
       setCurrentPassValidError(true);
-      return;
+      isValid = false;
+    } else {
+      setCurrentPassValidError(false);
     }
-    setCurrentPassValidError(false);
 
-    // Validate new password (minimum 6 characters for example)
-    if (!newPassword.trim()) {
+    if (!newPassword.trim() || newPassword.length < 6) {
       setNewPassValidError(true);
-      return;
+      isValid = false;
+    } else {
+      setNewPassValidError(false);
     }
-    setNewPassValidError(false);
 
-    // Validate confirm password
     if (newPassword !== confirmPassword) {
-      Alert.alert(
-        "Validation Error",
-        "Confirm password does not match new password."
-      );
+      setconfirmPassValidError(true);
+      isValid = false;
+    } else {
+      setconfirmPassValidError(false);
+    }
+
+    if (isValid) {
+      Alert.alert("Success", "Password has been successfully changed!");
+    }
+    return isValid;
+  };
+
+  const upadatePassword = async () => {
+    if (!validateForm()) {
+      console.log("Form not valid ");
+      Util.toastMessage("Please correct the form fields");
       return;
     }
 
-    // If all validations pass
-    // Alert.alert("Success", "Password has been successfully changed!");
+    try {
+      setLoading(true);
+
+      const payload = {
+        current_password: currentPassword,
+        new_password: newPassword,
+        new_password_confirmation: newPassword,
+      };
+
+      console.log("payload", payload);
+      Imp.Util.call_Post_By_Update_Password(
+        Imp.Constant.UPDATE_PASSWORD,
+        payload,
+        "application/json",
+        (response, success) => {
+          if (success) {
+            console.log("aaaa");
+            setLoading(false);
+            ToastAndroid.show("Submitted Successfully", ToastAndroid.SHORT);
+          } else {
+            console.log(
+              "Submission Failed, Response:",
+              JSON.stringify(response)
+            );
+            ToastAndroid.show(
+              response || "Something went wrong",
+              ToastAndroid.SHORT
+            );
+          }
+        }
+      );
+    } catch (err) {
+      console.log("Caught error in updatePassword:", err);
+      setLoading(false);
+      Util.toastMessage("Something went wrong");
+    }
   };
+
+  // const upadateProfile = async () => {
+  //   if (!onSubmit()) {
+  //     console.log("Form not valid ");
+  //     Util.toastMessage("Please correct the form fields");
+  //     return;
+  //   }
+
+  //   try {
+  //     setLoading(true);
+
+  //     const payload = {
+  //       name: name,
+  //       email: email,
+  //     };
+
+  //     console.log("payload", payload);
+  //     Imp.Util.call_Post_By_Update_Profile(
+  //       Imp.Constant.UPDATE_PROFILE,
+  //       payload,
+  //       "application/json",
+  //       (response, success) => {
+  //         if (success) {
+  //           setLoading(false);
+  //           console.log("Hii");
+  //           ToastAndroid.show("Submitted Successfully", ToastAndroid.SHORT);
+  //         } else {
+  //           console.log(
+  //             "Submission Failed, Response:",
+  //             JSON.stringify(response)
+  //           );
+  //           ToastAndroid.show(
+  //             response || "Something went wrong",
+  //             ToastAndroid.SHORT
+  //           );
+  //         }
+  //       }
+  //     );
+  //   } catch (err) {
+  //     console.log("Caught error in updatePassword:", err);
+  //     setLoading(false);
+  //     Util.toastMessage("Something went wrong");
+  //   }
+  // };
+
+  // const onSubmit = () => {
+  //   let isValid = true;
+
+  //   if (!name.trim()) {
+  //     setNameValidError(true);
+  //     isValid = false;
+  //   } else {
+  //     setNameValidError(false);
+  //   }
+
+  //   const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+  //   if (!emailPattern.test(email.trim())) {
+  //     setEmailValidError(true);
+  //     isValid = false;
+  //   } else {
+  //     setEmailValidError(false);
+  //   }
+
+  //   if (isValid) {
+  //     Alert.alert("Success", "Profile updated successfully!");
+  //   }
+  // };
 
   const onSubmit = () => {
-    // Validate name (ensure it's not empty)
+    let isValid = true;
+
     if (!name.trim()) {
       setNameValidError(true);
-      return;
+      isValid = false;
+    } else {
+      setNameValidError(false);
     }
-    setNameValidError(false);
 
-    // Validate email using a simple regex pattern
     const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
-    if (!email.trim()) {
+    if (!emailPattern.test(email.trim())) {
       setEmailValidError(true);
-      return;
+      isValid = false;
+    } else {
+      setEmailValidError(false);
     }
-    setEmailValidError(false);
 
-    // If both validations pass, show a success message
-    // Alert.alert("Success", "Form submitted successfully!");
+    if (isValid) {
+      Alert.alert("Success", "Profile updated successfully!");
+    }
+
+    return isValid; // 🔁 return value added
   };
 
+  const updateProfile = async () => {
+    if (!onSubmit()) {
+      console.log("Form not valid ");
+      Util.toastMessage("Please correct the form fields");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const payload = {
+        name: name,
+        email: email,
+      };
+
+      console.log("payload", payload);
+      Imp.Util.call_Post_By_Update_Profile(
+        Imp.Constant.UPDATE_PROFILE,
+        payload,
+        "application/json",
+        (response, success) => {
+          setLoading(false);
+
+          if (success) {
+            ToastAndroid.show("Submitted Successfully", ToastAndroid.SHORT);
+          } else {
+            console.log(
+              "Submission Failed, Response:",
+              JSON.stringify(response)
+            );
+            ToastAndroid.show(
+              response || "Something went wrong",
+              ToastAndroid.SHORT
+            );
+          }
+        }
+      );
+    } catch (err) {
+      console.log("Caught error in updatePassword:", err);
+      setLoading(false);
+      Util.toastMessage("Something went wrong");
+    }
+  };
+
+  function askLogout() {
+    Alert.alert("Confirm", "Are you want to logout", [
+      {
+        text: "CANCEL",
+        onPress: () => undefined,
+      },
+      {
+        text: "OK",
+        onPress: () => {
+          Imp.Util.call_Post_by_URI(Imp.Constant.LOG_OUT, {}, () => {
+            dispatch(removeUserDetails(""));
+            dispatch(resetState());
+            dispatch(setSelectedOutlet(""));
+            navigation.replace("Login");
+          });
+        },
+      },
+    ]);
+  }
+
   return (
-    <>
-      <Nav nav title={"Profile"} />
-
-      <View
-        style={{
-          flex: 1,
-          width: "100%",
-          height: "100%",
-          justifyContent: "center",
-          backgroundColor: "white",
-          alignSelf: "center",
-        }}
-      >
+    <SafeAreaView style={Imp.GlobalStyle.viewStyle}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor="#1E5948"
+        translucent={true}
+      />
+      <BackgroundImage>
         <ScrollView
-          scrollEnabled={true}
-          style={{
-            flex: 1,
-            width: "100%",
-            backgroundColor: "white",
-          }}
-          nestedScrollEnabled={false}
+          contentContainerStyle={styles.scrollContainer}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          style={{ width: "100%" }}
         >
-          <ImageBackground
-            style={{
-              flex: 1,
-              justifyContent: "center",
+          <View style={{ width: "100%", backgroundColor: "transparent" }}>
+            <View style={styles.headerContainer}>
+              <Text style={styles.header}>Profile</Text>
+            </View>
 
-              width: Util.getWidth(100),
-              justifyContent: "center",
-              alignSelf: "center",
-            }}
-          >
-            <View
-              style={{
-                width: "100%",
-                backgroundColor: "white",
-                paddingHorizontal: 20,
-              }}
-            >
-              <View
-                style={{
-                  width: "100%",
-                  marginTop: Imp.Util.getHeight(3),
-                }}
-              >
-                <Text
-                  style={[
-                    Imp.GlobalStyle.fontRegular,
-                    Imp.GlobalStyle.fontS12,
-                    {
-                      color: Imp.COLOR.EXTRA_COLORS.BLACK,
-                      alignSelf: "flex-start",
-                    },
-                    ,
-                  ]}
-                >
-                  Profile Information
-                </Text>
-                <Text
-                  style={[
-                    Imp.GlobalStyle.fontRegular,
-                    Imp.GlobalStyle.fontS10,
-                    Imp.GlobalStyle.mt5,
-                    Imp.GlobalStyle.mb10,
-
-                    {
-                      color: Imp.COLOR.EXTRA_COLORS.BLACK,
-                      alignSelf: "flex-start",
-                    },
-                    ,
-                  ]}
-                >
+            <View style={styles.whiteContainer}>
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Profile Information</Text>
+                <Text style={styles.sectionSubtitle}>
                   Update your account's profile information and email address.
                 </Text>
+
                 <TextInput
-                  style={{
-                    width: "100%",
-                    textAlign: "left",
-                    backgroundColor: "white",
-                    flex: 1,
-                    textAlignVertical: "center",
-                    fontSize: 15,
-                    justifyContent: "center",
-                    padding: -10,
-                  }}
-                  dense={false}
+                  style={styles.input}
                   label="Name"
                   placeholder="Name"
                   mode="outlined"
                   theme={theme}
-                  direction="rtl"
                   value={name}
-                  onChangeText={setName}
+                  onChangeText={(text) => {
+                    setName(text);
+                    setNameValidError(false);
+                  }}
+                  error={nameValidError}
                 />
                 {nameValidError && (
-                  <ErrorText
-                    textStyle={{
-                      fontSize: 11,
-                      paddingVertical: 5,
-                      marginLeft: Util.getWidth(1),
-                    }}
-                    label={"Field Required"}
-                  />
+                  <Text style={styles.errorText}>Name is required</Text>
                 )}
-              </View>
-              <View
-                style={{
-                  width: "100%",
-                  marginTop: Util.getHeight(1),
-                }}
-              >
+
                 <TextInput
-                  secureTextEntry={true}
-                  style={{
-                    width: "100%",
-                    textAlign: "left",
-                    backgroundColor: "white",
-                  }}
-                  dense={false}
+                  style={styles.input}
                   label="Email"
                   placeholder="Email"
                   mode="outlined"
                   theme={theme}
-                  direction="rtl"
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={(text) => {
+                    setEmail(text);
+                    setEmailValidError(false);
+                  }}
                   keyboardType="email-address"
+                  error={EmailvalidError}
                 />
                 {EmailvalidError && (
-                  <ErrorText
-                    textStyle={{
-                      fontSize: 11,
-                      paddingVertical: 5,
-                      marginLeft: Util.getWidth(1),
-                    }}
-                    label={"Field Required"}
-                  />
+                  <Text style={styles.errorText}>Valid email is required</Text>
                 )}
-              </View>
-              <View
-                style={{
-                  alignContent: "flex-end",
-                  justifyContent: "flex-end",
-                  alignItems: "flex-end",
-                  width: Imp.Util.getHeight(10),
 
-                  alignSelf: "flex-end",
-                  marginTop: Util.getHeight(2),
-                }}
-              >
-                {loader ? (
-                  <ActivityIndicator animating size="small" color={"black"} />
-                ) : (
-                  <ButtonCustom
-                    height={35}
-                    label={"Save"}
-                    onPress={() => {
-                      onSubmit();
-                    }}
-                    styleView={[
-                      {
-                        width: Imp.Util.getHeight(10),
-                        backgroundColor: Imp.COLOR.EXTRA_COLORS.ButtonColor,
-                      },
-                    ]}
-                  />
-                )}
+                <TouchableOpacity
+                  style={styles.saveButton}
+                  onPress={updateProfile}
+                >
+                  <Text style={styles.saveButtonText}>Save</Text>
+                </TouchableOpacity>
               </View>
-              <View
-                style={{
-                  width: "100%",
-                  marginTop: Imp.Util.normalize(15),
-                }}
-              >
-                <Text
-                  style={[
-                    Imp.GlobalStyle.fontRegular,
-                    Imp.GlobalStyle.fontS12,
-                    {
-                      color: Imp.COLOR.EXTRA_COLORS.BLACK,
-                      alignSelf: "flex-start",
-                    },
-                    ,
-                  ]}
-                >
-                  Update Password
-                </Text>
-                <Text
-                  style={[
-                    Imp.GlobalStyle.fontRegular,
-                    Imp.GlobalStyle.fontS10,
-                    Imp.GlobalStyle.mt2,
 
-                    {
-                      color: Imp.COLOR.EXTRA_COLORS.BLACK,
-                      alignSelf: "flex-start",
-                    },
-                    ,
-                  ]}
-                >
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Update Password</Text>
+                <Text style={styles.sectionSubtitle}>
                   Ensure your account is using a long, random password to stay
                   secure.
                 </Text>
+
                 <TextInput
-                  style={{
-                    width: "100%",
-                    textAlign: "left",
-                    backgroundColor: "white",
-                    marginTop: Util.getHeight(1),
-                  }}
-                  dense={false}
+                  style={styles.input}
                   label="Current Password"
                   placeholder="Current Password"
                   mode="outlined"
                   theme={theme}
-                  direction="rtl"
                   value={currentPassword}
-                  onChangeText={setCurrentPassword}
+                  onChangeText={(text) => {
+                    setCurrentPassword(text);
+                    setCurrentPassValidError(false);
+                  }}
                   secureTextEntry
+                  error={currentPassValidError}
                 />
                 {currentPassValidError && (
-                  <ErrorText
-                    textStyle={{
-                      fontSize: 11,
-                      paddingVertical: 5,
-                      marginLeft: Util.getWidth(1),
-                    }}
-                    label={"Field Required"}
-                  />
+                  <Text style={styles.errorText}>
+                    Current password is required
+                  </Text>
                 )}
+
                 <TextInput
-                  style={{
-                    width: "100%",
-                    textAlign: "left",
-                    backgroundColor: "white",
-                    marginTop: Util.getHeight(1),
-                  }}
-                  dense={false}
+                  style={styles.input}
                   label="New Password"
                   placeholder="New Password"
                   mode="outlined"
                   theme={theme}
-                  direction="rtl"
                   value={newPassword}
-                  onChangeText={setNewPassword}
+                  onChangeText={(text) => {
+                    setNewPassword(text);
+                    setNewPassValidError(false);
+                  }}
                   secureTextEntry
+                  error={newPassValidError}
                 />
                 {newPassValidError && (
-                  <ErrorText
-                    textStyle={{
-                      fontSize: 11,
-                      paddingVertical: 5,
-                      marginLeft: Util.getWidth(1),
-                    }}
-                    label={"Field Required"}
-                  />
+                  <Text style={styles.errorText}>
+                    Password must be at least 6 characters
+                  </Text>
                 )}
 
                 <TextInput
-                  style={{
-                    width: "100%",
-                    textAlign: "left",
-                    backgroundColor: "white",
-                    marginTop: Util.getHeight(1),
-                  }}
-                  dense={false}
+                  style={styles.input}
                   label="Confirm Password"
                   placeholder="Confirm Password"
                   mode="outlined"
                   theme={theme}
-                  direction="rtl"
                   value={confirmPassword}
-                  onChangeText={setConfirmPassword}
+                  onChangeText={(text) => {
+                    setConfirmPassword(text);
+                    setconfirmPassValidError(false);
+                  }}
                   secureTextEntry
+                  error={confirmPassValidError}
                 />
                 {confirmPassValidError && (
-                  <ErrorText
-                    textStyle={{
-                      fontSize: 11,
-                      paddingVertical: 5,
-                      marginLeft: Util.getWidth(1),
-                    }}
-                    label={"Field Required"}
-                  />
+                  <Text style={styles.errorText}>Passwords do not match</Text>
                 )}
-                <View
-                  style={{
-                    alignContent: "flex-end",
-                    justifyContent: "flex-end",
-                    alignItems: "flex-end",
-                    width: Imp.Util.getHeight(10),
 
-                    alignSelf: "flex-end",
-                  }}
+                <TouchableOpacity
+                  style={styles.saveButton}
+                  onPress={upadatePassword}
                 >
-                  {loader ? (
-                    <ActivityIndicator animating size="small" color={"black"} />
-                  ) : (
-                    <ButtonCustom
-                      height={35}
-                      label={"Save"}
-                      onPress={() => {
-                        validateForm();
-                      }}
-                      styleView={[
-                        {
-                          width: Imp.Util.getHeight(10),
-                          backgroundColor: Imp.COLOR.EXTRA_COLORS.ButtonColor,
-                        },
-                      ]}
-                    />
-                  )}
+                  <Text style={styles.saveButtonText}>Save</Text>
+                </TouchableOpacity>
+                <View style={{ alignItems: "center", marginTop: scale(20) }}>
+                  <TouchableOpacity
+                    style={{
+                      width: Util.getWidth(40),
+                      elevation: 5,
+                      borderRadius: 20,
+                      backgroundColor: "white",
+                      marginBottom: 15,
+                      alignContent: "center",
+                      alignItems: "center",
+                      paddingHorizontal: 10,
+                      paddingVertical: 10,
+                    }}
+                    onPress={() => {
+                      // navigation.toggleDrawer();
+                      askLogout();
+                    }}
+                  >
+                    <Text style={{ color: "black", textAlign: "center" }}>
+                      Logout
+                    </Text>
+                  </TouchableOpacity>
                 </View>
               </View>
             </View>
-          </ImageBackground>
+          </View>
         </ScrollView>
-      </View>
-    </>
+      </BackgroundImage>
+    </SafeAreaView>
   );
 };
 
-export default EditProfile;
 const theme = {
   ...DarkTheme,
   roundness: 6,
@@ -430,23 +460,72 @@ const theme = {
   },
   fonts: { regular: Imp.GlobalStyle.fontMedium },
 };
+
 const styles = StyleSheet.create({
-  contacttxt: {
-    fontSize: 18,
-    color: "black",
-    fontFamily: "OpenSans-Bold",
-    marginHorizontal: 20,
+  scrollContainer: {
+    // flexGrow: 1,
   },
-  line: {
-    borderBottomColor: "blue",
-    borderBottomWidth: 4,
-    width: 40,
-    marginTop: 4,
-    marginLeft: 23,
+  headerContainer: {
+    paddingTop: verticalScale(60),
+    alignItems: "center",
   },
-  picker: { backgroundColor: "#fff", width: "50%" },
-  logoStyle: {
-    height: Imp.Util.getHeight(5),
-    width: Imp.Util.getWidth(10),
+  header: {
+    ...Imp.GlobalStyle.fontRegular,
+    ...Imp.GlobalStyle.fontS17,
+    color: "white",
+    fontWeight: "700",
+  },
+  whiteContainer: {
+    backgroundColor: "white",
+    borderTopLeftRadius: scale(30),
+    borderTopRightRadius: scale(30),
+    marginTop: verticalScale(40),
+    paddingHorizontal: 0, // Removed horizontal padding
+    paddingTop: 0, // Removed top padding
+  },
+  section: {
+    marginBottom: verticalScale(30),
+    paddingHorizontal: scale(15), // Added padding to sections instead
+    paddingTop: verticalScale(20), // Added top padding to first section
+  },
+  sectionTitle: {
+    ...Imp.GlobalStyle.fontRegular,
+    ...Imp.GlobalStyle.fontS15,
+    color: Imp.COLOR.EXTRA_COLORS.BLACK,
+    marginBottom: verticalScale(5),
+    fontWeight: "bold",
+  },
+  sectionSubtitle: {
+    ...Imp.GlobalStyle.fontRegular,
+    ...Imp.GlobalStyle.fontS14,
+    color: "#666",
+    marginBottom: verticalScale(15),
+  },
+  input: {
+    backgroundColor: "white",
+    marginBottom: verticalScale(5),
+  },
+  errorText: {
+    ...Imp.GlobalStyle.fontRegular,
+    fontSize: scale(11),
+    color: "red",
+    marginBottom: verticalScale(10),
+    marginLeft: scale(5),
+  },
+  saveButton: {
+    backgroundColor: Imp.COLOR.EXTRA_COLORS.ButtonColor,
+    padding: scale(12),
+    borderRadius: scale(5),
+    alignItems: "center",
+    alignSelf: "flex-end",
+    width: scale(80),
+    marginTop: verticalScale(10),
+  },
+  saveButtonText: {
+    color: "white",
+    fontWeight: "bold",
+    fontSize: scale(12),
   },
 });
+
+export default EditProfile;

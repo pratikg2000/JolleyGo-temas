@@ -1,27 +1,27 @@
-import Util from '../../utilities/util';
-import { COLOR } from './colors';
+import Util from "../../utilities/util";
+import { COLOR } from "./colors";
 
 export const GlobalStyle = {
   viewStyle: {
     flex: 1,
-    backgroundColor: 'white',
+    backgroundColor: "white",
   },
   otpviewStyle: {
     flex: 1,
-    width: '90%',
-    backgroundColor: 'white',
+    width: "90%",
+    backgroundColor: "white",
   },
   footerStyle: {
     flex: 1,
-    justifyContent: 'flex-end',
+    justifyContent: "flex-end",
   },
   errorTextColor: {
-    color: 'red',
+    color: "red",
   },
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'stretch',
+    justifyContent: "center",
+    alignItems: "stretch",
   },
   errorContainer: {},
   btnStyle: {
@@ -30,8 +30,8 @@ export const GlobalStyle = {
     width: Util.getWidth(80),
   },
   btnTextStyle: {
-    fontStyle: 'normal',
-    fontWeight: 'bold',
+    fontStyle: "normal",
+    fontWeight: "bold",
     fontSize: Util.normalize(14),
     lineHeight: 19,
   },
@@ -40,7 +40,7 @@ export const GlobalStyle = {
     borderColor: COLOR.EXTRA_COLORS.DARK_BORDER,
     elevation: 0.5,
     shadowColor: COLOR.EXTRA_COLORS.DARK_BORDER,
-    alignSelf: 'center',
+    alignSelf: "center",
     fontSize: Util.normalize(28),
     borderWidth: 1,
   },
@@ -49,38 +49,38 @@ export const GlobalStyle = {
     backgroundColor: COLOR.EXTRA_COLORS.WHITE,
   },
   fontBold: {
-    fontFamily: 'Poppins-Bold',
+    fontFamily: "Poppins-Bold",
     includeFontPadding: false,
   },
   fontSemiBold: {
-    fontFamily: 'Poppins-Medium',
+    fontFamily: "Poppins-Medium",
     includeFontPadding: false,
   },
   fontExtraLight: {
-    fontFamily: 'Poppins-Thin',
+    fontFamily: "Poppins-Thin",
     includeFontPadding: false,
   },
   fontLight: {
-    fontFamily: 'Poppins-Light',
+    fontFamily: "Poppins-Light",
     includeFontPadding: false,
   },
   fontRegular: {
-    fontFamily: 'Poppins-Regular',
+    fontFamily: "Poppins-Regular",
     includeFontPadding: false,
   },
   errorText: {
-    color: 'red',
-    textAlign: 'left',
+    color: "red",
+    textAlign: "left",
   },
   fullWidth: {
-    width: '100%',
+    width: "100%",
   },
 
   Width90: {
-    width: '90%',
+    width: "90%",
   },
   fullHeight: {
-    height: '100%',
+    height: "100%",
   },
   font60: {
     fontSize: Util.normalize(13),
@@ -180,7 +180,7 @@ export const GlobalStyle = {
   },
 
   textBold: {
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   heading1: {
     fontSize: Util.normalize(4),
@@ -244,10 +244,10 @@ export const GlobalStyle = {
     color: COLOR.EXTRA_COLORS.BLACK,
   },
   textUppercase: {
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
   textCapitalize: {
-    textTransform: 'capitalize',
+    textTransform: "capitalize",
   },
   m1: {
     margin: Util.normalize(0.1),
@@ -827,109 +827,109 @@ export const GlobalStyle = {
     padding: Util.normalize(5),
   },
   textLeft: {
-    textAlign: 'left',
+    textAlign: "left",
   },
   textRight: {
-    textAlign: 'right',
+    textAlign: "right",
   },
   textCenter: {
-    textAlign: 'center',
+    textAlign: "center",
   },
   textCenterNew: {
-    textAlign: 'center',
-    justifyContent: 'center',
+    textAlign: "center",
+    justifyContent: "center",
   },
-  textAlignVerticalCenter: {textAlignVertical: 'center'},
+  textAlignVerticalCenter: { textAlignVertical: "center" },
   displayFlex: {
-    display: 'flex',
+    display: "flex",
   },
   displayNone: {
-    display: 'none',
+    display: "none",
   },
   alignContentStart: {
-    alignContent: 'flex-start',
+    alignContent: "flex-start",
   },
   alignContentEnd: {
-    alignContent: 'flex-end',
+    alignContent: "flex-end",
   },
   alignContentStretch: {
-    alignContent: 'stretch',
+    alignContent: "stretch",
   },
   alignContentCenter: {
-    alignContent: 'center',
+    alignContent: "center",
   },
   alignContentBetween: {
-    alignContent: 'space-between',
+    alignContent: "space-between",
   },
   alignContentAround: {
-    alignContent: 'space-around',
+    alignContent: "space-around",
   },
   alignSelfAuto: {
-    alignSelf: 'auto',
+    alignSelf: "auto",
   },
   alignSelfStart: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
   },
   alignSelfEnd: {
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
   },
   alignSelfCenter: {
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   alignSelfStretch: {
-    alignSelf: 'stretch',
+    alignSelf: "stretch",
   },
   alignSelfBase: {
-    alignSelf: 'baseline',
+    alignSelf: "baseline",
   },
   justifyStart: {
-    justifyContent: 'flex-start',
+    justifyContent: "flex-start",
   },
   justifyEnd: {
-    justifyContent: 'flex-end',
+    justifyContent: "flex-end",
   },
   justifyCenter: {
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   justifyBetween: {
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
   },
   justifyAround: {
-    justifyContent: 'space-around',
+    justifyContent: "space-around",
   },
   justifyEvenly: {
-    justifyContent: 'space-evenly',
+    justifyContent: "space-evenly",
   },
   flexRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
   },
   flexRowReverse: {
-    flexDirection: 'row-reverse',
+    flexDirection: "row-reverse",
   },
   flexColumn: {
-    flexDirection: 'column',
+    flexDirection: "column",
   },
   flexColumnReverse: {
-    flexDirection: 'column-reverse',
+    flexDirection: "column-reverse",
   },
   flexWrap: {
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
   },
   flexNowrap: {
-    flexWrap: 'nowrap',
+    flexWrap: "nowrap",
   },
   flexWrapReverse: {
-    flexWrap: 'wrap-reverse',
+    flexWrap: "wrap-reverse",
   },
   posAbsolute: {
-    position: 'absolute',
+    position: "absolute",
   },
   posAbsolute: {
-    position: 'relative',
+    position: "relative",
   },
   objectCenter: {
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   flex1: {
     flex: 1,
@@ -943,17 +943,17 @@ export const GlobalStyle = {
   boxContainer: {
     flex: 1,
     paddingHorizontal: 10,
-    width: '100%',
+    width: "100%",
   },
   lgCard: {
     marginTop: 10,
     width: Util.normalize(18),
-    alignContent: 'center',
-    alignItems: 'center',
+    alignContent: "center",
+    alignItems: "center",
     padding: 5,
     backgroundColor: COLOR.TextColor.White,
     borderRadius: 5,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
@@ -970,44 +970,44 @@ export const GlobalStyle = {
     paddingRight: 50,
   },
   formGroup: {
-    width: '100%',
+    width: "100%",
     marginBottom: 5,
   },
   inputHolder: {
-    flexDirection: 'row',
-    display: 'flex',
-    alignItems: 'center',
+    flexDirection: "row",
+    display: "flex",
+    alignItems: "center",
   },
   textInput: {
-    width: '100%',
+    width: "100%",
     flex: 1,
   },
   inputImg: {
     width: 25,
-    resizeMode: 'contain',
-    position: 'absolute',
+    resizeMode: "contain",
+    position: "absolute",
     left: 5,
   },
   inputRight: {
     width: 25,
-    margin: '5%',
+    margin: "5%",
   },
   labelBtn: {
     height: 30,
   },
   solidBtn: {
     height: 50,
-    width: '90%',
+    width: "90%",
   },
   roundBtn: {
     height: 40,
     width: 40,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: COLOR.EXTRA_COLORS.WHITE,
     borderRadius: 100,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 0,
@@ -1020,19 +1020,19 @@ export const GlobalStyle = {
     borderRadius: 5,
   },
   dashPrl: {
-    backgroundColor: '#6D80FF',
+    backgroundColor: "#6D80FF",
   },
   dashBlue: {
-    backgroundColor: '#3ECAFF',
+    backgroundColor: "#3ECAFF",
   },
   dashYellow: {
-    backgroundColor: '#FFB74A',
+    backgroundColor: "#FFB74A",
   },
   dashGreen: {
-    backgroundColor: '#00B850',
+    backgroundColor: "#00B850",
   },
   col6: {
-    width: '50%',
+    width: "50%",
     paddingLeft: 10,
     paddingRight: 10,
   },
@@ -1041,11 +1041,11 @@ export const GlobalStyle = {
     marginRight: -20,
   },
   listItem: {
-    width: '100%',
+    width: "100%",
     borderRadius: 10,
     backgroundColor: COLOR.EXTRA_COLORS.WHITE,
-    overflow: 'hidden',
-    shadowColor: '#000',
+    overflow: "hidden",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -1055,30 +1055,30 @@ export const GlobalStyle = {
     marginBottom: 10,
   },
   mainCardContainer: {
-    width: '100%',
+    width: "100%",
     marginHorizontal: 10,
     backgroundColor: COLOR.EXTRA_COLORS.WHITE,
     borderRadius: 5,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
     },
     shadowOpacity: 0.2,
     shadowRadius: 1.41,
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   mainChildContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
+    alignItems: "center",
+    justifyContent: "center",
+    alignSelf: "center",
   },
   tbRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
   },
   notificationList: {
-    flexDirection: 'row',
-    borderColor: '#EFEFEF',
+    flexDirection: "row",
+    borderColor: "#EFEFEF",
     borderWidth: 1,
     borderRadius: 5,
     padding: 5,
@@ -1087,27 +1087,27 @@ export const GlobalStyle = {
     height: 50,
     width: 50,
     borderRadius: 50,
-    backgroundColor: '#ddd',
-    overflow: 'hidden',
+    backgroundColor: "#ddd",
+    overflow: "hidden",
   },
   tinyImg: {
-    resizeMode: 'contain',
-    height: '100%',
-    width: '100%',
+    resizeMode: "contain",
+    height: "100%",
+    width: "100%",
   },
   InlineGroup: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
   },
   alignItemsCenter: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   alignItemsStart: {
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
   },
   alignItemsEnd: {
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
   },
   themeBackground: {
     backgroundColor: COLOR.APP_THEME,
@@ -1128,53 +1128,53 @@ export const GlobalStyle = {
     backgroundColor: COLOR.EXTRA_COLORS.BROWN,
   },
   EventBackground: {
-    backgroundColor: '#F7F8FA',
+    backgroundColor: "#F7F8FA",
   },
   noDataFound: {
     flex: 1,
     height: Util.normalize(100),
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   thinHeading: {
     fontSize: Util.normalize(11),
-    fontFamily: 'Roboto-Regular',
+    fontFamily: "Roboto-Regular",
     includeFontPadding: false,
-    textAlign: 'left',
+    textAlign: "left",
     color: COLOR.ThinHeading,
-    alignContent: 'flex-start',
-    alignSelf: 'flex-start',
+    alignContent: "flex-start",
+    alignSelf: "flex-start",
   },
 
   SubHeading: {
     fontSize: Util.normalize(14),
-    fontFamily: 'Roboto-Medium',
+    fontFamily: "Roboto-Medium",
     includeFontPadding: false,
-    textAlign: 'left',
+    textAlign: "left",
     color: COLOR.BLACK,
-    alignContent: 'flex-start',
-    alignSelf: 'flex-start',
+    alignContent: "flex-start",
+    alignSelf: "flex-start",
   },
 
   SubHeading1: {
     fontSize: Util.normalize(14),
     includeFontPadding: false,
-    textAlign: 'left',
+    textAlign: "left",
     color: COLOR.BLACK,
-    alignContent: 'flex-start',
-    alignSelf: 'flex-start',
+    alignContent: "flex-start",
+    alignSelf: "flex-start",
   },
 
   SubHeadinBlue: {
     fontSize: Util.normalize(11),
-    fontFamily: 'Roboto-Regular',
+    fontFamily: "Roboto-Regular",
     includeFontPadding: false,
-    textAlign: 'left',
-    color: '#0071FF',
-    alignContent: 'flex-start',
-    alignSelf: 'flex-start',
+    textAlign: "left",
+    color: "#0071FF",
+    alignContent: "flex-start",
+    alignSelf: "flex-start",
   },
 
   fontSmallest: {
@@ -1197,21 +1197,21 @@ export const GlobalStyle = {
   },
   search: {
     backgroundColor: COLOR.EXTRA_COLORS.WHITE,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
     },
     shadowOpacity: 0.2,
     shadowRadius: 1.41,
-    alignSelf: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
+    alignSelf: "center",
+    alignItems: "center",
+    flexDirection: "row",
     margin: 5,
     padding: 5,
     borderRadius: 5,
     height: Util.normalize(8),
-    width: '100%',
+    width: "100%",
   },
   searchText: {
     borderBottomColor: COLOR.EXTRA_COLORS.TRANSPARENT,
@@ -1252,12 +1252,12 @@ export const GlobalStyle = {
     padding: 10,
     borderRadius: 5,
   },
-  buttonHeightN: {height: Util.normalize(5)},
+  buttonHeightN: { height: Util.normalize(5) },
   paddingLeft: {
     paddingLeft: 5,
   },
   paddingLeft5: {
-    paddingLeft: '5%',
+    paddingLeft: "5%",
   },
   PSL1: {
     paddingLeft: Util.getHeight(1),

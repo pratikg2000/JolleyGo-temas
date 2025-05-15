@@ -20,6 +20,7 @@ import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import Share from "react-native-share";
 import { Imp } from "../BasicImport";
 import { useSelector } from "react-redux";
+import { Utils, utils } from "@react-native-firebase/app";
 
 // GoogleSignin.configure({
 //   webClientId:
@@ -223,29 +224,47 @@ const Util = {
   setTokens: async (STORAGE_VALUE) => {
     try {
       await AsyncStorage.setItem("token", STORAGE_VALUE);
-      // console.log('save the data to the storage', STORAGE_KEY)
+      console.log("Saved token successfully");
     } catch (e) {
-      console.log("Failed to save the data to the storage", STORAGE_KEY);
+      console.log("Failed to save the data to the storage");
     }
   },
+
+  // getTokens: async () => {
+  //   try {
+  //     const token = await AsyncStorage.getItem("token");
+  //     console.log("token", token);
+  //     return token;
+  //   } catch (error) {
+  //     console.error("Error getting token:", error);
+  //     return null;
+  //   }
+  // },
+
+  // getToken: async () => {
+  //   var token = "";
+  //   var authToken = await Util.getItem("authToken");
+  //   if (authToken && authToken != undefined && authToken != "") {
+  //     authToken = JSON.parse(authToken);
+  //     token = authToken;
+  //   }
+  //   return token;
+  // },
 
   getTokens: async () => {
     try {
-      const authToken = await AsyncStorage.getItem("token");
-      return authToken;
+      const token = await AsyncStorage.getItem("userToken");
+      if (token !== null) {
+        console.log("Token retrieved:", token);
+        return token;
+      } else {
+        console.log("No token found");
+        return null;
+      }
     } catch (error) {
-      console.log(error);
+      console.error("Error retrieving token:", error);
+      return null;
     }
-  },
-
-  getToken: async () => {
-    var token = "";
-    var authToken = await Util.getItem("authToken");
-    if (authToken && authToken != undefined && authToken != "") {
-      authToken = JSON.parse(authToken);
-      token = authToken;
-    }
-    return token;
   },
 
   setFcmTokens: async (STORAGE_VALUE) => {
@@ -624,7 +643,7 @@ const Util = {
         callApi_post(url, collection, token, typeValue)
           .then((res) => {
             console.log("recived RESPONSE 2", callback); // Log By Mohit
-            console.log("post response =====> ", JSON.stringify(res.data));
+            console.log("post response =====> ", JSON.stringify(res));
             if (callback) {
               callback(res.data, (status = true));
             }
@@ -636,13 +655,13 @@ const Util = {
             // console.log('post error =====> ', JSON.stringify(error.response));
             if (error?.response?.status == 401) {
               console.log(error);
-              Util.toastMessage(error?.response?.data?.error);
+              // Util.toastMessage("111", error?.response?.data?.error);
               callback(error?.response?.data?.message, (status = false));
 
               console.log("Not Found");
             } else if (error?.response?.status == 422) {
               console.log("Not Found 422");
-              Util.toastMessage(error?.response?.data?.error);
+              // Util.toastMessage("1111111", error?.response?.data?.error);
               callback(error?.response?.data?.message, (status = false));
             }
           });
@@ -672,6 +691,631 @@ const Util = {
     }
   },
 
+  // call_Post_By_Update_Password: async (uri, collection, callback, type) => {
+  //   if (await Util.isNetAvailable()) {
+  //     let URL = constants.URL;
+  //     var url = URL + uri;
+
+  //     var token = "Bearer " + (await Util.getTokens());
+  //     console.log("Token retrieved: ", token);
+
+  //     var typeValue = "application/json";
+  //     console.log("Request Type: ", typeValue);
+
+  //     console.log(
+  //       "Post request details: ",
+  //       url + " " + JSON.stringify(collection)
+  //     );
+
+  //     if (token !== "") {
+  //       if (type === "application/json") {
+  //         let formData = new FormData();
+
+  //         collection._parts.forEach((part) => {
+  //           formData.append(part[0], part[1]);
+  //         });
+
+  //         console.log("FormData being sent: ", formData);
+
+  //         callApi_post(url, formData, token)
+  //           .then((res) => {
+  //             console.log("Response from API: ", JSON.stringify(res.data));
+
+  //             if (callback) {
+  //               callback(res.data, true);
+  //             } else {
+  //               console.log("Error: callback is not a function");
+  //             }
+  //           })
+  //           .catch(function (error) {
+  //             if (error.response !== undefined) {
+  //               console.log(
+  //                 "API Error Response: ",
+  //                 JSON.stringify(error.response)
+  //               );
+  //               if (error.response.status === 401) {
+  //                 console.log("Unauthorized error: Token may have expired.");
+  //               } else {
+  //                 callback(error.response);
+  //               }
+  //             }
+  //           });
+  //       } else {
+  //         callApi_post(url, collection, token, typeValue)
+  //           .then((res) => {
+  //             console.log("Response from API: ", JSON.stringify(res.data));
+
+  //             if (callback) {
+  //               callback(res.data, true);
+  //             } else {
+  //               console.log("Error: callback is not a function");
+  //             }
+  //           })
+  //           .catch(function (error) {
+  //             if (error.response !== undefined) {
+  //               console.log(
+  //                 "API Error Response: ",
+  //                 JSON.stringify(error.response)
+  //               );
+  //               if (error.response.status === 401) {
+  //                 console.log("Unauthorized error: Token may have expired.");
+  //               } else {
+  //                 callback(error.response);
+  //               }
+  //             }
+  //           });
+  //       }
+  //     } else {
+  //       console.log("Token is empty, unable to make the request.");
+  //     }
+  //   } else {
+  //     console.log("Network unavailable.");
+  //   }
+  // },
+
+  call_Post_By_Update_Password: async (uri, collection, callback) => {
+    if (await Util.isNetAvailable()) {
+      let URL = constants.URL;
+      const url = URL + uri;
+
+      const token = "Bearer " + (await Util.getTokens());
+      console.log("Token retrieved: ", token);
+      // console.log("Request Type: application/json");
+      const type = "application/json";
+      console.log("Post request details: ", url, JSON.stringify(collection));
+
+      if (token) {
+        callApi_post(url, collection, token, type)
+          .then((res) => {
+            console.log("Response from API: ", JSON.stringify(res.data));
+            if (callback) {
+              callback(res.data, true);
+            } else {
+              console.log("Error: callback is not a function");
+            }
+          })
+          .catch((error) => {
+            if (error.response) {
+              console.log(
+                "API Error Response: ",
+                JSON.stringify(error.response)
+              );
+              if (error.response.status === 401) {
+                console.log("Unauthorized error: Token may have expired.");
+              } else {
+                callback(error.response);
+              }
+            }
+          });
+      } else {
+        console.log("Token is empty, unable to make the request.");
+      }
+    } else {
+      console.log("Network unavailable.");
+    }
+  },
+  call_Post_By_Update_Profile: async (uri, collection, callback) => {
+    if (await Util.isNetAvailable()) {
+      let URL = constants.URL;
+      const url = URL + uri;
+
+      const token = "Bearer " + (await Util.getTokens());
+      console.log("Token retrieved: ", token);
+      // console.log("Request Type: application/json");
+      const type = "application/json";
+      console.log("Post request details: ", url, JSON.stringify(collection));
+
+      if (token) {
+        callApi_post(url, collection, token, type)
+          .then((res) => {
+            console.log("Response from API: ", JSON.stringify(res.data));
+            if (callback) {
+              callback(res.data, true);
+            } else {
+              console.log("Error: callback is not a function");
+            }
+          })
+          .catch((error) => {
+            if (error.response) {
+              console.log(
+                "API Error Response: ",
+                JSON.stringify(error.response)
+              );
+              if (error.response.status === 401) {
+                console.log("Unauthorized error: Token may have expired.");
+              } else {
+                callback(error.response);
+              }
+            }
+          });
+      } else {
+        console.log("Token is empty, unable to make the request.");
+      }
+    } else {
+      console.log("Network unavailable.");
+    }
+  },
+
+  call_Get_by_URI: async (uri, callback = () => {}) => {
+    if (await Util.isNetAvailable()) {
+      const URL = constants.URL;
+      const url = URL + uri;
+      console.log("GET url: ", url);
+
+      const token = "Bearer " + (await Util.getTokens());
+      console.log("GET token: ", token);
+
+      if (token !== "Bearer null" && token !== "Bearer undefined") {
+        console.log("Calling GET via callApi_get");
+
+        callApi_get(url, token)
+          .then((res) => {
+            console.log("GET response =====> ", JSON.stringify(res.data));
+            callback(res.data, true);
+          })
+          .catch((error) => {
+            console.log("GET error =====> ", error?.response?.status);
+            if (error?.response?.status === 401) {
+              Util.toastMessage(
+                error?.response?.data?.message || "Unauthorized"
+              );
+              callback(error?.response?.data?.message);
+            } else {
+              callback(
+                error?.response?.data?.message || "Something went wrong"
+              );
+            }
+          });
+      } else {
+        callback("Authentication token missing");
+      }
+    } else {
+      callback(variableStrings.checkNetInfoMessage);
+    }
+  },
+
+  call_Get_Activity_list: async (uri, callback = () => {}) => {
+    if (await Util.isNetAvailable()) {
+      const URL = constants.URL;
+      const url = URL + uri;
+      const token = "Bearer " + (await Util.getTokens());
+
+      if (token !== "Bearer null" && token !== "Bearer undefined") {
+        console.log("Calling GET via callApi_get");
+
+        callApi_get(url, token)
+          .then((res) => {
+            console.log("GET response =====> ", JSON.stringify(res.data));
+            callback(res.data, true);
+          })
+          .catch((error) => {
+            console.log("GET error =====> ", error?.response?.status);
+            if (error?.response?.status === 401) {
+              Util.toastMessage(
+                error?.response?.data?.message || "Unauthorized"
+              );
+              callback(error?.response?.data?.message);
+            } else {
+              callback(
+                error?.response?.data?.message || "Something went wrong"
+              );
+            }
+          });
+      } else {
+        callback("Authentication token missing");
+      }
+    } else {
+      callback(variableStrings.checkNetInfoMessage);
+    }
+  },
+
+  call_Get_by_URI_Task: async (uri, collection, callback, type) => {
+    if (await Util.isNetAvailable()) {
+      let URL = constants.URL;
+      var url = URL + uri;
+
+      var token = "Bearer " + (await Util.getTokens());
+      console.log("Token retrieved: ", token);
+
+      var typeValue = "multipart/form-data";
+      console.log("Request Type: ", typeValue);
+
+      console.log(
+        "Post request details: ",
+        url + " " + JSON.stringify(collection)
+      );
+
+      if (token !== "") {
+        if (type === "multipart") {
+          let formData = new FormData();
+
+          collection._parts.forEach((part) => {
+            formData.append(part[0], part[1]);
+          });
+
+          console.log("FormData being sent: ", formData);
+
+          callApi_post(url, formData, token)
+            .then((res) => {
+              console.log("Response from API: ", JSON.stringify(res.data));
+
+              if (callback) {
+                callback(res.data, true);
+              } else {
+                console.log("Error: callback is not a function");
+              }
+            })
+            .catch(function (error) {
+              if (error.response !== undefined) {
+                console.log(
+                  "API Error Response: ",
+                  JSON.stringify(error.response)
+                );
+                if (error.response.status === 401) {
+                  console.log("Unauthorized error: Token may have expired.");
+                } else {
+                  callback(error.response);
+                }
+              }
+            });
+        } else {
+          callApi_post(url, collection, token, typeValue)
+            .then((res) => {
+              console.log("Response from API: ", JSON.stringify(res.data));
+
+              if (callback) {
+                callback(res.data, true);
+              } else {
+                console.log("Error: callback is not a function");
+              }
+            })
+            .catch(function (error) {
+              if (error.response !== undefined) {
+                console.log(
+                  "API Error Response: ",
+                  JSON.stringify(error.response)
+                );
+                if (error.response.status === 401) {
+                  console.log("Unauthorized error: Token may have expired.");
+                } else {
+                  callback(error.response);
+                }
+              }
+            });
+        }
+      } else {
+        console.log("Token is empty, unable to make the request.");
+      }
+    } else {
+      console.log("Network unavailable.");
+    }
+  },
+
+  call_Post_By_Redo_Activity: async (uri, collection, callback, type) => {
+    if (await Util.isNetAvailable()) {
+      let URL = constants.URL;
+      var url = URL + uri;
+
+      var token = "Bearer " + (await Util.getTokens());
+      console.log("Token retrieved: ", token);
+
+      var typeValue = "multipart/form-data";
+      console.log("Request Type: ", typeValue);
+
+      console.log(
+        "Post request details: ",
+        url + " " + JSON.stringify(collection)
+      );
+
+      if (token !== "") {
+        if (type === "multipart") {
+          let formData = new FormData();
+
+          collection._parts.forEach((part) => {
+            formData.append(part[0], part[1]);
+          });
+
+          console.log("FormData being sent: ", formData);
+
+          callApi_post(url, formData, token)
+            .then((res) => {
+              console.log("Response from API: ", JSON.stringify(res.data));
+
+              if (callback) {
+                callback(res.data, true);
+              } else {
+                console.log("Error: callback is not a function");
+              }
+            })
+            .catch(function (error) {
+              if (error.response !== undefined) {
+                console.log(
+                  "API Error Response: ",
+                  JSON.stringify(error.response)
+                );
+                if (error.response.status === 401) {
+                  console.log("Unauthorized error: Token may have expired.");
+                } else {
+                  callback(error.response);
+                }
+              }
+            });
+        } else {
+          callApi_post(url, collection, token, typeValue)
+            .then((res) => {
+              console.log("Response from API: ", JSON.stringify(res.data));
+
+              if (callback) {
+                callback(res.data, true);
+              } else {
+                console.log("Error: callback is not a function");
+              }
+            })
+            .catch(function (error) {
+              if (error.response !== undefined) {
+                console.log(
+                  "API Error Response: ",
+                  JSON.stringify(error.response)
+                );
+                if (error.response.status === 401) {
+                  console.log("Unauthorized error: Token may have expired.");
+                } else {
+                  callback(error.response);
+                }
+              }
+            });
+        }
+      } else {
+        console.log("Token is empty, unable to make the request.");
+      }
+    } else {
+      console.log("Network unavailable.");
+    }
+  },
+  call_Get_by_Task_View: async (uri, callback = () => {}) => {
+    if (await Util.isNetAvailable()) {
+      const URL = constants.URL;
+      const url = URL + uri;
+      console.log("GET url: ", url);
+
+      const token = "Bearer " + (await Util.getTokens());
+      console.log("GET token: ", token);
+
+      if (token !== "Bearer null" && token !== "Bearer undefined") {
+        console.log("Calling GET via callApi_get");
+
+        callApi_get(url, token)
+          .then((res) => {
+            console.log("GET response =====> ", JSON.stringify(res.data));
+            callback(res.data, true);
+          })
+          .catch((error) => {
+            console.log("GET error =====> ", error?.response?.status);
+
+            // if (error?.response?.status === 404) {
+            //   Util.toastMessage("Resource not found");
+            //   callback("Resource not found", false);
+            if (error?.response?.status === 401) {
+              Util.toastMessage(
+                error?.response?.data?.message || "Unauthorized"
+              );
+              callback(error?.response?.data?.message, false);
+            } else {
+              callback(
+                error?.response?.data?.message || "Something went wrong",
+                false
+              );
+            }
+          });
+      } else {
+        callback("Authentication token missing", false);
+      }
+    } else {
+      callback(variableStrings.checkNetInfoMessage, false);
+    }
+  },
+
+  call_Post_By_Activity_Status: async (uri, collection, callback, type) => {
+    if (await Util.isNetAvailable()) {
+      let URL = constants.URL;
+      var url = URL + uri;
+
+      var token = "Bearer " + (await Util.getTokens());
+      console.log("Token retrieved: ", token);
+
+      var typeValue = "multipart/form-data";
+      console.log("Request Type: ", typeValue);
+
+      console.log(
+        "Post request details: ",
+        url + " " + JSON.stringify(collection)
+      );
+
+      if (token !== "") {
+        if (type === "multipart") {
+          let formData = new FormData();
+
+          collection._parts.forEach((part) => {
+            formData.append(part[0], part[1]);
+          });
+
+          console.log("FormData being sent: ", formData);
+
+          callApi_post(url, formData, token)
+            .then((res) => {
+              console.log("Response from API: ", JSON.stringify(res.data));
+
+              if (callback) {
+                callback(res.data, true);
+              } else {
+                console.log("Error: callback is not a function");
+              }
+            })
+            .catch(function (error) {
+              if (error.response !== undefined) {
+                console.log(
+                  "API Error Response: ",
+                  JSON.stringify(error.response)
+                );
+                if (error.response.status === 401) {
+                  console.log("Unauthorized error: Token may have expired.");
+                } else {
+                  callback(error.response);
+                }
+              }
+            });
+        } else {
+          callApi_post(url, collection, token, typeValue)
+            .then((res) => {
+              console.log("Response from API: ", JSON.stringify(res.data));
+
+              if (callback) {
+                callback(res.data, true);
+              } else {
+                console.log("Error: callback is not a function");
+              }
+            })
+            .catch(function (error) {
+              if (error.response !== undefined) {
+                console.log(
+                  "API Error Response: ",
+                  JSON.stringify(error.response)
+                );
+                if (error.response.status === 401) {
+                  console.log("Unauthorized error: Token may have expired.");
+                } else {
+                  callback(error.response);
+                }
+              }
+            });
+        }
+      } else {
+        console.log("Token is empty, unable to make the request.");
+      }
+    } else {
+      console.log("Network unavailable.");
+    }
+  },
+
+  Call_Post_Update_Activity: async (uri, collection, callback) => {
+    if (await Util.isNetAvailable()) {
+      const URL = constants.URL;
+      const url = URL + uri;
+
+      const token = "Bearer " + (await Util.getTokens());
+      const typeValue = "application/json"; // As you're using text-based data
+
+      console.log("Token:", token);
+      console.log("Request Type:", typeValue);
+      console.log("API URL:", url);
+      console.log("Payload Object:", collection);
+
+      if (token) {
+        try {
+          const res = await callApi_post(url, collection, token, typeValue);
+
+          console.log("API Response:", JSON.stringify(res.data));
+
+          if (typeof callback === "function") {
+            callback(res.data, true);
+          }
+        } catch (error) {
+          console.log("API Error:", error?.response?.data || error.message);
+          if (error.response?.status === 401) {
+            console.log("Unauthorized - Token expired?");
+          }
+
+          if (typeof callback === "function") {
+            callback(
+              error.response?.data || { message: "Unknown error" },
+              false
+            );
+          }
+        }
+      } else {
+        console.log("No token found.");
+      }
+    } else {
+      console.log("Network unavailable.");
+
+      if (typeof callback === "function") {
+        callback({ message: "No Internet connection" }, false);
+      }
+    }
+  },
+
+  // Call_Post_Update_Activity: async (uri, collection, callback) => {
+  //   if (await Util.isNetAvailable()) {
+  //     const URL = constants.URL;
+  //     const url = URL + uri;
+
+  //     const token = "Bearer " + (await Util.getTokens());
+  //     const typeValue = "application/json";
+
+  //     console.log("Token:", token);
+  //     console.log("Request Type:", typeValue);
+  //     console.log("API URL:", url);
+  //     console.log("Payload Object:", collection);
+
+  //     if (token) {
+  //       try {
+  //         const res = await callApi_post(
+  //           url,
+  //           collection,
+  //           token,
+  //           callback,
+  //           typeValue
+  //         );
+
+  //         console.log("API Response:", JSON.stringify(res.data));
+
+  //         if (typeof callback === "function") {
+  //           callback(res.data, true);
+  //         }
+  //       } catch (error) {
+  //         console.log("API Error:", error?.response?.data || error.message);
+  //         if (error.response?.status === 401) {
+  //           console.log("Unauthorized - Token expired?");
+  //         }
+
+  //         if (typeof callback === "function") {
+  //           callback(
+  //             error.response?.data || { message: "Unknown error" },
+  //             false
+  //           );
+  //         }
+  //       }
+  //     } else {
+  //       console.log("No token found.");
+  //     }
+  //   } else {
+  //     console.log("Network unavailable.");
+
+  //     if (typeof callback === "function") {
+  //       callback({ message: "No Internet connection" }, false);
+  //     }
+  //   }
+  // },
   call_Post_by_URISocial: async (uri, collection, callback, type) => {
     if (await Util.isNetAvailable()) {
       let URL;
@@ -679,7 +1323,7 @@ const Util = {
       var url = URL + uri;
       var token = "Bearer " + (await Util.getTokens());
       var typeValue = "application/json";
-      // console.log('token in method =====> ', token);
+      console.log("token in method =====> ", token);
 
       if (type == "multipart") {
         typeValue = "multipart/form-data";
@@ -1240,7 +1884,7 @@ const callApi_post = async function go(url, pram, token, type) {
   console.log("calling 2"); // Log By Mohit
   return await axios.post(url, pram, {
     headers: {
-      Accept: "application/json",
+      // Accept: "application/json",
       "Content-Type": type,
       Authorization: token,
     },

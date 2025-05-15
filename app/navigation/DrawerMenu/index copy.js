@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from 'react';
-import {DrawerContentScrollView, DrawerItem} from '@react-navigation/drawer';
+import React, { useEffect, useState } from "react";
+import { DrawerContentScrollView, DrawerItem } from "@react-navigation/drawer";
 import {
   View,
   Keyboard,
@@ -11,20 +11,20 @@ import {
   Alert,
   TouchableNativeFeedback,
   LayoutAnimation,
-} from 'react-native';
+} from "react-native";
 //import {AuthContext} from '../../reducer/context';
-import {Imp} from '.././../BasicImport';
-import {Icons} from '../../component/Icon/index';
-import {useDispatch, useSelector} from 'react-redux';
-import {useDrawerStatus} from '@react-navigation/drawer';
+import { Imp } from ".././../BasicImport";
+import { Icons } from "../../component/Icon/index";
+import { useDispatch, useSelector } from "react-redux";
+import { useDrawerStatus } from "@react-navigation/drawer";
 
 export function ItemDrawerNew(props) {
   let {
     key,
     id,
     iconName,
-    iconType = 'material-community',
-    color = '#606060',
+    iconType = "material-community",
+    color = "#606060",
     iconSize = Imp.Util.normalize(20),
     style,
     onPress,
@@ -46,9 +46,10 @@ export function ItemDrawerNew(props) {
           Imp.GlobalStyle.alignItemsCenter,
           Imp.GlobalStyle.mv10,
           outerStyle,
-        ]}>
+        ]}
+      >
         <Image
-          source={{uri: img}}
+          source={{ uri: img }}
           style={[
             {
               width: Imp.Util.getHeight(3.5),
@@ -69,19 +70,20 @@ export function ItemDrawerNew(props) {
             Imp.GlobalStyle.textAlignVerticalCenter,
             labelStyle,
             {
-              width: '55%',
+              width: "55%",
               color: color,
-              marginLeft: !iconName ? Imp.Util.getHeight(1.8) : '0%',
+              marginLeft: !iconName ? Imp.Util.getHeight(1.8) : "0%",
             },
-          ]}>
+          ]}
+        >
           {label}
         </Text>
       </TouchableOpacity>
 
       {subMenu && (
         <>
-          {console.log('subMenuOpen : ', subMenuOpen.id, id, subMenuOpen.open)}
-          {subMenu.map(item => (
+          {console.log("subMenuOpen : ", subMenuOpen.id, id, subMenuOpen.open)}
+          {subMenu.map((item) => (
             <>
               <TouchableOpacity
                 onPress={onPress}
@@ -90,7 +92,8 @@ export function ItemDrawerNew(props) {
                   Imp.GlobalStyle.alignItemsCenter,
                   Imp.GlobalStyle.mv10,
                   outerStyle,
-                ]}>
+                ]}
+              >
                 <Image
                   source={Imp.Image.arrow}
                   style={[
@@ -113,11 +116,12 @@ export function ItemDrawerNew(props) {
                     Imp.GlobalStyle.textAlignVerticalCenter,
                     labelStyle,
                     {
-                      width: '55%',
+                      width: "55%",
                       color: color,
-                      marginLeft: !iconName ? Imp.Util.getHeight(1.8) : '0%',
+                      marginLeft: !iconName ? Imp.Util.getHeight(1.8) : "0%",
                     },
-                  ]}>
+                  ]}
+                >
                   {item.title}
                 </Text>
               </TouchableOpacity>
@@ -130,11 +134,11 @@ export function ItemDrawerNew(props) {
 }
 
 export function DrawerContent(props) {
-  const interestList = useSelector(state => state.auth.menuItems);
-const isDrawerOpen = useDrawerStatus() === 'open';
-console.log('isOpen : ', isDrawerOpen);
+  const interestList = useSelector((state) => state.auth.menuItems);
+  const isDrawerOpen = useDrawerStatus() === "open";
+  console.log("isOpen : ", isDrawerOpen);
   const [isShowMore, setIsShowMore] = useState(false);
-  const interestState = useSelector(state => state.interestList);
+  const interestState = useSelector((state) => state.interestList);
   const dispatch = useDispatch();
   const [menuIndex, setMenuIndex] = useState(-1);
   useEffect(() => {
@@ -142,10 +146,10 @@ console.log('isOpen : ', isDrawerOpen);
   }, [interestState]);
 
   function askLogout() {
-    Imp.Util.alertModal('Logout', 'Are you sure you want to log out?', () => {
-      Imp.Util.deleteItem('userDetail');
-      Imp.Util.deleteItem('notificationCount');
-      Imp.Util.deleteItem('authToken');
+    Imp.Util.alertModal("Logout", "Are you sure you want to log out?", () => {
+      Imp.Util.deleteItem("userDetail");
+      Imp.Util.deleteItem("notificationCount");
+      Imp.Util.deleteItem("authToken");
       signOut();
     });
   }
@@ -155,26 +159,28 @@ console.log('isOpen : ', isDrawerOpen);
       <View
         style={[
           Imp.GlobalStyle.flex1,
-          {backgroundColor: Imp.COLOR.EXTRA_COLORS.WHITE,},
-        ]}>
+          { backgroundColor: Imp.COLOR.EXTRA_COLORS.WHITE },
+        ]}
+      >
         <DrawerContentScrollView showsVerticalScrollIndicator={false}>
           <View
             style={[
               Imp.GlobalStyle.alignItemsCenter,
               Imp.GlobalStyle.flexRow,
               {
-                width: '100%',
+                width: "100%",
                 height: Imp.Util.getHeight(8),
                 marginTop: -Imp.Util.getHeight(0.5),
               },
-            ]}>
-          
-            <View style={{width: Imp.Util.getWidth(40)}}>
+            ]}
+          >
+            <View style={{ width: Imp.Util.getWidth(40) }}>
               <TouchableOpacity
-                style={{width: Imp.Util.getWidth(40)}}
+                style={{ width: Imp.Util.getWidth(40) }}
                 onPress={() => {
-                  props.navigation.navigate('Dashboard');
-                }}></TouchableOpacity>
+                  props.navigation.navigate("Dashboard");
+                }}
+              ></TouchableOpacity>
             </View>
           </View>
 

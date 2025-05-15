@@ -1,5 +1,5 @@
 import "react-native-gesture-handler";
-import React, { useEffect,useRef } from "react";
+import React, { useEffect, useRef } from "react";
 
 import { Provider } from "react-redux";
 import AppNavigationRoot from "./AppNavigationRoot";
@@ -15,13 +15,11 @@ import { Platform } from "react-native";
 import { withIAPContext } from "react-native-iap";
 
 const App = ({}) => {
- 
   let persistor = persistStore(store);
   useEffect(() => {
-   // requestUserPermission();
+    // requestUserPermission();
     // notificationListener();
   }, []);
-
 
   return (
     <>

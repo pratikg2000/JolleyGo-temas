@@ -1,6 +1,6 @@
 apply plugin: "com.android.application"
-//apply plugin: 'com.google.gms.google-services' // apply after this line
-apply plugin: 'com.google.firebase.crashlytics'
+// apply plugin: 'com.google.gms.google-services' // apply after this line
+// apply plugin: 'com.google.firebase.crashlytics'
 apply plugin: "com.facebook.react"
 
 
@@ -234,6 +234,14 @@ missingDimensionStrategy "store", "play"
         }
     }
     signingConfigs {
+        release {
+            if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {
+                storeFile file(MYAPP_UPLOAD_STORE_FILE)
+                storePassword MYAPP_UPLOAD_STORE_PASSWORD
+                keyAlias MYAPP_UPLOAD_KEY_ALIAS
+                keyPassword MYAPP_UPLOAD_KEY_PASSWORD
+            }
+        }
         debug {
             storeFile file('leo.jks')
             storePassword 'leo123'
@@ -254,13 +262,13 @@ missingDimensionStrategy "store", "play"
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-            firebaseCrashlytics {
-                nativeSymbolUploadEnabled true
-                unstrippedNativeLibsDir 'build/intermediates/merged_native_libs/release/out/lib'
-            }
+            // firebaseCrashlytics {
+            //     nativeSymbolUploadEnabled true
+            //     unstrippedNativeLibsDir 'build/intermediates/merged_native_libs/release/out/lib'
+            // }
         }
     }
 
@@ -342,6 +350,7 @@ task copyDownloadableDepsToLibs(type: Copy) {
 }
 
 apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)
+apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
 def isNewArchitectureEnabled() {
     // To opt-in for the New Architecture, you can either:
@@ -349,4 +358,16 @@ def isNewArchitectureEnabled() {
     // - Invoke gradle with `-newArchEnabled=true`
     // - Set an environment variable `ORG_GRADLE_PROJECT_newArchEnabled=true`
     return project.hasProperty("newArchEnabled") && project.newArchEnabled == "true"
+}
+
+task copyVectorIconFontsTask(type: Copy) {
+    from 'node_modules/react-native-vector-icons/Fonts'
+    into 'src/main/assets/fonts'
+}
+
+
+afterEvaluate {
+    tasks.named("lintVitalAnalyzeRelease").configure {
+        dependsOn tasks.named("copyReactNativeVectorIconFonts")
+    }
 }
