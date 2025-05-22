@@ -21,6 +21,7 @@ import Share from "react-native-share";
 import { Imp } from "../BasicImport";
 import { useSelector } from "react-redux";
 import { Utils, utils } from "@react-native-firebase/app";
+import { logout } from "../redux/slices/authSlice";
 
 // GoogleSignin.configure({
 //   webClientId:
@@ -621,7 +622,14 @@ const Util = {
     return value.charAt(0).toUpperCase() + value.slice(1);
   },
 
-  call_Post_by_URI: async (uri, collection, callback, type) => {
+  // logout api call ho rhi he
+  call_Post_by_URI_Login: async (
+    uri,
+    collection,
+    callback,
+    type,
+    navigation
+  ) => {
     if (await Util.isNetAvailable()) {
       let URL;
       URL = constants.URL;
@@ -641,7 +649,7 @@ const Util = {
       if (token !== "") {
         console.log("calling"); // Log By Mohit
         callApi_post(url, collection, token, typeValue)
-          .then((res) => {
+          .then(async (res) => {
             console.log("recived RESPONSE 2", callback); // Log By Mohit
             console.log("post response =====> ", JSON.stringify(res));
             if (callback) {
@@ -655,6 +663,7 @@ const Util = {
             // console.log('post error =====> ', JSON.stringify(error.response));
             if (error?.response?.status == 401) {
               console.log(error);
+
               // Util.toastMessage("111", error?.response?.data?.error);
               callback(error?.response?.data?.message, (status = false));
 
@@ -691,89 +700,86 @@ const Util = {
     }
   },
 
-  // call_Post_By_Update_Password: async (uri, collection, callback, type) => {
-  //   if (await Util.isNetAvailable()) {
-  //     let URL = constants.URL;
-  //     var url = URL + uri;
+  //LogOut api
+  call_Post_by_URI: async (uri, collection, callback, type, navigation) => {
+    if (await Util.isNetAvailable()) {
+      let URL;
+      URL = constants.URL;
+      var url = URL + uri;
+      console.log("url :  ", url);
+      var token = "Bearer " + (await Util.getTokens());
+      var typeValue = "application/json";
+      console.log("token in method =====> ", token);
 
-  //     var token = "Bearer " + (await Util.getTokens());
-  //     console.log("Token retrieved: ", token);
+      if (type == "multipart") {
+        typeValue = "multipart/form-data";
+      }
+      console.log(
+        "post =====> ",
+        url + " " + JSON.stringify(collection) + " " + typeValue
+      );
+      if (token !== "") {
+        console.log("calling"); // Log By Mohit
+        callApi_post(url, collection, token, typeValue)
+          .then(async (res) => {
+            console.log("recived RESPONSE 2", callback); // Log By Mohit
+            console.log("post response =====> ", JSON.stringify(res));
+            if (callback) {
+              callback(res.data, (status = true));
+            }
+          })
+          .catch(function (error) {
+            console.log("error from axios", error); // Log By Mohit
+            console.log("first", error?.response?.status);
 
-  //     var typeValue = "application/json";
-  //     console.log("Request Type: ", typeValue);
+            // console.log('post error =====> ', JSON.stringify(error.response));
+            if (error?.response?.status == 401) {
+              console.log(error);
 
-  //     console.log(
-  //       "Post request details: ",
-  //       url + " " + JSON.stringify(collection)
-  //     );
+              // Util.toastMessage("111", error?.response?.data?.error);
+              callback(error?.response?.data?.message, (status = false));
 
-  //     if (token !== "") {
-  //       if (type === "application/json") {
-  //         let formData = new FormData();
+              console.log("Not Found");
+            } else if (error?.response?.status == 422) {
+              console.log("Not Found 422");
+              // Util.toastMessage("1111111", error?.response?.data?.error);
+              callback(error?.response?.data?.message, (status = false));
+            }
+          });
+      } else {
+        callApi_postNoToken(url, collection, typeValue)
+          .then((res) => {
+            console.log("post response =====> ", JSON.stringify(res.data));
+            if (callback) {
+              callback(res.data);
+            }
+          })
+          .catch(function (error) {
+            console.log("first", error.response);
+            if (error.response !== undefined) {
+              console.log("post error =====> ", JSON.stringify(error.response));
+              if (error.response.status == 401) {
+              } else {
+                callback(error.response.data);
+              }
+            } else {
+              callback(error.response);
+            }
+          });
+      }
+    } else {
+      callback(variableStrings.checkNetInfoMessage);
+    }
+  },
 
-  //         collection._parts.forEach((part) => {
-  //           formData.append(part[0], part[1]);
-  //         });
-
-  //         console.log("FormData being sent: ", formData);
-
-  //         callApi_post(url, formData, token)
-  //           .then((res) => {
-  //             console.log("Response from API: ", JSON.stringify(res.data));
-
-  //             if (callback) {
-  //               callback(res.data, true);
-  //             } else {
-  //               console.log("Error: callback is not a function");
-  //             }
-  //           })
-  //           .catch(function (error) {
-  //             if (error.response !== undefined) {
-  //               console.log(
-  //                 "API Error Response: ",
-  //                 JSON.stringify(error.response)
-  //               );
-  //               if (error.response.status === 401) {
-  //                 console.log("Unauthorized error: Token may have expired.");
-  //               } else {
-  //                 callback(error.response);
-  //               }
-  //             }
-  //           });
-  //       } else {
-  //         callApi_post(url, collection, token, typeValue)
-  //           .then((res) => {
-  //             console.log("Response from API: ", JSON.stringify(res.data));
-
-  //             if (callback) {
-  //               callback(res.data, true);
-  //             } else {
-  //               console.log("Error: callback is not a function");
-  //             }
-  //           })
-  //           .catch(function (error) {
-  //             if (error.response !== undefined) {
-  //               console.log(
-  //                 "API Error Response: ",
-  //                 JSON.stringify(error.response)
-  //               );
-  //               if (error.response.status === 401) {
-  //                 console.log("Unauthorized error: Token may have expired.");
-  //               } else {
-  //                 callback(error.response);
-  //               }
-  //             }
-  //           });
-  //       }
-  //     } else {
-  //       console.log("Token is empty, unable to make the request.");
-  //     }
-  //   } else {
-  //     console.log("Network unavailable.");
-  //   }
-  // },
-
-  call_Post_By_Update_Password: async (uri, collection, callback) => {
+  // Update password both supervisor and manager
+  call_Post_By_Update_Password: async (
+    uri,
+    collection,
+    callback,
+    dispatch,
+    navigation
+  ) => {
     if (await Util.isNetAvailable()) {
       let URL = constants.URL;
       const url = URL + uri;
@@ -794,13 +800,20 @@ const Util = {
               console.log("Error: callback is not a function");
             }
           })
-          .catch((error) => {
+          .catch(async (error) => {
             if (error.response) {
               console.log(
                 "API Error Response: ",
                 JSON.stringify(error.response)
               );
               if (error.response.status === 401) {
+                await AsyncStorage.removeItem("token");
+                dispatch(logout());
+                Util.toastMessage("Session expired. Please login again.");
+                navigation.reset({
+                  index: 0,
+                  routes: [{ name: "Login" }],
+                });
                 console.log("Unauthorized error: Token may have expired.");
               } else {
                 callback(error.response);
@@ -814,7 +827,15 @@ const Util = {
       console.log("Network unavailable.");
     }
   },
-  call_Post_By_Update_Profile: async (uri, collection, callback) => {
+
+  // Update profile both supervisor and manager
+  call_Post_By_Update_Profile: async (
+    uri,
+    collection,
+    callback,
+    dispatch,
+    navigation
+  ) => {
     if (await Util.isNetAvailable()) {
       let URL = constants.URL;
       const url = URL + uri;
@@ -835,13 +856,20 @@ const Util = {
               console.log("Error: callback is not a function");
             }
           })
-          .catch((error) => {
+          .catch(async (error) => {
             if (error.response) {
               console.log(
                 "API Error Response: ",
                 JSON.stringify(error.response)
               );
               if (error.response.status === 401) {
+                await AsyncStorage.removeItem("token");
+                dispatch(logout());
+                Util.toastMessage("Session expired. Please login again.");
+                navigation.reset({
+                  index: 0,
+                  routes: [{ name: "Login" }],
+                });
                 console.log("Unauthorized error: Token may have expired.");
               } else {
                 callback(error.response);
@@ -856,7 +884,13 @@ const Util = {
     }
   },
 
-  call_Get_by_URI: async (uri, callback = () => {}) => {
+  // get list for manager side on home page
+  call_Get_by_URI_Outlet: async (
+    uri,
+    callback = () => {},
+    dispatch,
+    navigation
+  ) => {
     if (await Util.isNetAvailable()) {
       const URL = constants.URL;
       const url = URL + uri;
@@ -869,17 +903,27 @@ const Util = {
         console.log("Calling GET via callApi_get");
 
         callApi_get(url, token)
-          .then((res) => {
+          .then(async (res) => {
             console.log("GET response =====> ", JSON.stringify(res.data));
             callback(res.data, true);
           })
-          .catch((error) => {
-            console.log("GET error =====> ", error?.response?.status);
-            if (error?.response?.status === 401) {
-              Util.toastMessage(
-                error?.response?.data?.message || "Unauthorized"
-              );
-              callback(error?.response?.data?.message);
+          .catch(async (error) => {
+            const status = error?.response?.status;
+            console.log("GET error =====> ", status);
+
+            if (
+              status === 401 ||
+              error?.response?.data?.message === "Unauthenticated"
+            ) {
+              console.log("401 detected — logging out...");
+
+              Util.toastMessage("Session expired. Please login again.");
+              await AsyncStorage.removeItem("token");
+              dispatch(logout());
+              navigation.reset({
+                index: 0,
+                routes: [{ name: "Login" }],
+              });
             } else {
               callback(
                 error?.response?.data?.message || "Something went wrong"
@@ -894,7 +938,62 @@ const Util = {
     }
   },
 
-  call_Get_Activity_list: async (uri, callback = () => {}) => {
+  // select outlet by manager and supervisor
+  call_Get_by_URI: async (uri, callback = () => {}, dispatch, navigation) => {
+    if (await Util.isNetAvailable()) {
+      const URL = constants.URL;
+      const url = URL + uri;
+      console.log("GET url: ", url);
+
+      const token = "Bearer " + (await Util.getTokens());
+      console.log("GET token: ", token);
+
+      if (token !== "Bearer null" && token !== "Bearer undefined") {
+        console.log("Calling GET via callApi_get");
+
+        callApi_get(url, token)
+          .then(async (res) => {
+            console.log("GET response =====> ", JSON.stringify(res.data));
+            callback(res.data, true);
+          })
+          .catch(async (error) => {
+            const status = error?.response?.status;
+            console.log("GET error =====> ", status);
+
+            if (
+              status === 401 ||
+              error?.response?.data?.message === "Unauthenticated"
+            ) {
+              console.log("401 detected — logging out...");
+
+              Util.toastMessage("Session expired. Please login again.");
+              await AsyncStorage.removeItem("token");
+              dispatch(logout());
+              navigation.reset({
+                index: 0,
+                routes: [{ name: "Login" }],
+              });
+            } else {
+              callback(
+                error?.response?.data?.message || "Something went wrong"
+              );
+            }
+          });
+      } else {
+        callback("Authentication token missing");
+      }
+    } else {
+      callback(variableStrings.checkNetInfoMessage);
+    }
+  },
+
+  // get list for the supervisor on the home page
+  call_Get_Activity_list: async (
+    uri,
+    callback = () => {},
+    dispatch,
+    navigation
+  ) => {
     if (await Util.isNetAvailable()) {
       const URL = constants.URL;
       const url = URL + uri;
@@ -904,17 +1003,29 @@ const Util = {
         console.log("Calling GET via callApi_get");
 
         callApi_get(url, token)
-          .then((res) => {
+          .then(async (res) => {
             console.log("GET response =====> ", JSON.stringify(res.data));
             callback(res.data, true);
+            // dispatch(logout());
+            // await AsyncStorage.removeItem("token");
           })
-          .catch((error) => {
-            console.log("GET error =====> ", error?.response?.status);
-            if (error?.response?.status === 401) {
-              Util.toastMessage(
-                error?.response?.data?.message || "Unauthorized"
-              );
-              callback(error?.response?.data?.message);
+          .catch(async (error) => {
+            const status = error?.response?.status;
+            console.log("GET error =====> ", status);
+
+            if (
+              status === 401 ||
+              error?.response?.data?.message === "Unauthenticated"
+            ) {
+              console.log("401 detected — logging out...");
+
+              dispatch(logout());
+              await AsyncStorage.removeItem("token");
+              Util.toastMessage("Session expired. Please login again.");
+              navigation.reset({
+                index: 0,
+                routes: [{ name: "Login" }],
+              });
             } else {
               callback(
                 error?.response?.data?.message || "Something went wrong"
@@ -929,7 +1040,15 @@ const Util = {
     }
   },
 
-  call_Get_by_URI_Task: async (uri, collection, callback, type) => {
+  // when task assinged then complete task with upload image by manger
+  call_Get_by_URI_Task: async (
+    uri,
+    collection,
+    callback,
+    type,
+    dispatch,
+    navigation
+  ) => {
     if (await Util.isNetAvailable()) {
       let URL = constants.URL;
       var url = URL + uri;
@@ -965,13 +1084,21 @@ const Util = {
                 console.log("Error: callback is not a function");
               }
             })
-            .catch(function (error) {
+            .catch(async function (error) {
               if (error.response !== undefined) {
                 console.log(
                   "API Error Response: ",
                   JSON.stringify(error.response)
                 );
                 if (error.response.status === 401) {
+                  await AsyncStorage.removeItem("token");
+                  dispatch(logout());
+                  Util.toastMessage("Session expired. Please login again.");
+
+                  navigation.reset({
+                    index: 0,
+                    routes: [{ name: "Login" }],
+                  });
                   console.log("Unauthorized error: Token may have expired.");
                 } else {
                   callback(error.response);
@@ -1011,7 +1138,15 @@ const Util = {
     }
   },
 
-  call_Post_By_Redo_Activity: async (uri, collection, callback, type) => {
+  // manager will redo image upload
+  call_Post_By_Redo_Activity: async (
+    uri,
+    collection,
+    callback,
+    type,
+    dispatch,
+    navigation
+  ) => {
     if (await Util.isNetAvailable()) {
       let URL = constants.URL;
       var url = URL + uri;
@@ -1047,13 +1182,20 @@ const Util = {
                 console.log("Error: callback is not a function");
               }
             })
-            .catch(function (error) {
+            .catch(async function (error) {
               if (error.response !== undefined) {
                 console.log(
                   "API Error Response: ",
                   JSON.stringify(error.response)
                 );
                 if (error.response.status === 401) {
+                  await AsyncStorage.removeItem("token");
+                  dispatch(logout());
+                  Util.toastMessage("Session expired. Please login again.");
+                  navigation.reset({
+                    index: 0,
+                    routes: [{ name: "Login" }],
+                  });
                   console.log("Unauthorized error: Token may have expired.");
                 } else {
                   callback(error.response);
@@ -1071,13 +1213,21 @@ const Util = {
                 console.log("Error: callback is not a function");
               }
             })
-            .catch(function (error) {
+            .catch(async function (error) {
               if (error.response !== undefined) {
                 console.log(
                   "API Error Response: ",
                   JSON.stringify(error.response)
                 );
                 if (error.response.status === 401) {
+                  await AsyncStorage.removeItem("token");
+                  dispatch(logout());
+                  Util.toastMessage("Session expired. Please login again.");
+
+                  navigation.reset({
+                    index: 0,
+                    routes: [{ name: "Login" }],
+                  });
                   console.log("Unauthorized error: Token may have expired.");
                 } else {
                   callback(error.response);
@@ -1092,7 +1242,14 @@ const Util = {
       console.log("Network unavailable.");
     }
   },
-  call_Get_by_Task_View: async (uri, callback = () => {}) => {
+
+  // this is for the compelet the task and view only
+  call_Get_by_Task_View: async (
+    uri,
+    callback = () => {},
+    dispatch,
+    navigation
+  ) => {
     if (await Util.isNetAvailable()) {
       const URL = constants.URL;
       const url = URL + uri;
@@ -1100,22 +1257,25 @@ const Util = {
 
       const token = "Bearer " + (await Util.getTokens());
       console.log("GET token: ", token);
-
       if (token !== "Bearer null" && token !== "Bearer undefined") {
         console.log("Calling GET via callApi_get");
 
         callApi_get(url, token)
-          .then((res) => {
+          .then(async (res) => {
             console.log("GET response =====> ", JSON.stringify(res.data));
             callback(res.data, true);
           })
-          .catch((error) => {
+          .catch(async (error) => {
             console.log("GET error =====> ", error?.response?.status);
-
-            // if (error?.response?.status === 404) {
-            //   Util.toastMessage("Resource not found");
-            //   callback("Resource not found", false);
             if (error?.response?.status === 401) {
+              await AsyncStorage.removeItem("token");
+              dispatch(logout());
+              Util.toastMessage("Session expired. Please login again.");
+              navigation.reset({
+                index: 0,
+                routes: [{ name: "Login" }],
+              });
+
               Util.toastMessage(
                 error?.response?.data?.message || "Unauthorized"
               );
@@ -1135,7 +1295,15 @@ const Util = {
     }
   },
 
-  call_Post_By_Activity_Status: async (uri, collection, callback, type) => {
+  // supervisor task view when manager will complete then jb ye redo and review
+  call_Post_By_Activity_Status: async (
+    uri,
+    collection,
+    callback,
+    type,
+    dispatch,
+    navigation
+  ) => {
     if (await Util.isNetAvailable()) {
       let URL = constants.URL;
       var url = URL + uri;
@@ -1171,7 +1339,7 @@ const Util = {
                 console.log("Error: callback is not a function");
               }
             })
-            .catch(function (error) {
+            .catch(async function (error) {
               if (error.response !== undefined) {
                 console.log(
                   "API Error Response: ",
@@ -1179,6 +1347,13 @@ const Util = {
                 );
                 if (error.response.status === 401) {
                   console.log("Unauthorized error: Token may have expired.");
+                  await AsyncStorage.removeItem("token");
+                  dispatch(logout());
+                  Util.toastMessage("Session expired. Please login again.");
+                  navigation.reset({
+                    index: 0,
+                    routes: [{ name: "Login" }],
+                  });
                 } else {
                   callback(error.response);
                 }
@@ -1195,13 +1370,20 @@ const Util = {
                 console.log("Error: callback is not a function");
               }
             })
-            .catch(function (error) {
+            .catch(async function (error) {
               if (error.response !== undefined) {
                 console.log(
                   "API Error Response: ",
                   JSON.stringify(error.response)
                 );
                 if (error.response.status === 401) {
+                  await AsyncStorage.removeItem("token");
+                  dispatch(logout());
+                  Util.toastMessage("Session expired. Please login again.");
+                  navigation.reset({
+                    index: 0,
+                    routes: [{ name: "Login" }],
+                  });
                   console.log("Unauthorized error: Token may have expired.");
                 } else {
                   callback(error.response);
@@ -1217,13 +1399,20 @@ const Util = {
     }
   },
 
-  Call_Post_Update_Activity: async (uri, collection, callback) => {
+  // Update remark from manager side
+  Call_Post_Update_Activity: async (
+    uri,
+    collection,
+    callback,
+    dispatch,
+    navigation
+  ) => {
     if (await Util.isNetAvailable()) {
       const URL = constants.URL;
       const url = URL + uri;
 
       const token = "Bearer " + (await Util.getTokens());
-      const typeValue = "application/json"; // As you're using text-based data
+      const typeValue = "application/json";
 
       console.log("Token:", token);
       console.log("Request Type:", typeValue);
@@ -1243,6 +1432,14 @@ const Util = {
           console.log("API Error:", error?.response?.data || error.message);
           if (error.response?.status === 401) {
             console.log("Unauthorized - Token expired?");
+
+            await AsyncStorage.removeItem("token");
+            dispatch(logout());
+            Util.toastMessage("Session expired. Please login again.");
+            navigation.reset({
+              index: 0,
+              routes: [{ name: "Login" }],
+            });
           }
 
           if (typeof callback === "function") {
@@ -1264,58 +1461,6 @@ const Util = {
     }
   },
 
-  // Call_Post_Update_Activity: async (uri, collection, callback) => {
-  //   if (await Util.isNetAvailable()) {
-  //     const URL = constants.URL;
-  //     const url = URL + uri;
-
-  //     const token = "Bearer " + (await Util.getTokens());
-  //     const typeValue = "application/json";
-
-  //     console.log("Token:", token);
-  //     console.log("Request Type:", typeValue);
-  //     console.log("API URL:", url);
-  //     console.log("Payload Object:", collection);
-
-  //     if (token) {
-  //       try {
-  //         const res = await callApi_post(
-  //           url,
-  //           collection,
-  //           token,
-  //           callback,
-  //           typeValue
-  //         );
-
-  //         console.log("API Response:", JSON.stringify(res.data));
-
-  //         if (typeof callback === "function") {
-  //           callback(res.data, true);
-  //         }
-  //       } catch (error) {
-  //         console.log("API Error:", error?.response?.data || error.message);
-  //         if (error.response?.status === 401) {
-  //           console.log("Unauthorized - Token expired?");
-  //         }
-
-  //         if (typeof callback === "function") {
-  //           callback(
-  //             error.response?.data || { message: "Unknown error" },
-  //             false
-  //           );
-  //         }
-  //       }
-  //     } else {
-  //       console.log("No token found.");
-  //     }
-  //   } else {
-  //     console.log("Network unavailable.");
-
-  //     if (typeof callback === "function") {
-  //       callback({ message: "No Internet connection" }, false);
-  //     }
-  //   }
-  // },
   call_Post_by_URISocial: async (uri, collection, callback, type) => {
     if (await Util.isNetAvailable()) {
       let URL;
@@ -1399,7 +1544,10 @@ const Util = {
         .catch(function (error) {
           console.log("first", error);
           if (error.response !== undefined) {
-            //    console.log('get error =====> ', JSON.stringify(error.response));
+            console.log(
+              "get error =====>5555 ",
+              JSON.stringify(error.response)
+            );
             if (error.response.status == 401) {
             } else {
               callback(error.response.data, (status = false));

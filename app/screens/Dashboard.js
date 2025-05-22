@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   Image,
   FlatList,
   StatusBar,
@@ -20,11 +19,18 @@ import moment from "moment";
 import CustomStatusBar from "../component/CustomStatusBar";
 import Last30DaysSelector from "../component/Date/Last30DaysSelector";
 import BackgroundImage from "../component/Background/BackgroundImage";
-import TabScreen from "../navigation/DashboardTopTab";
 import { logout } from "../redux/slices/authSlice";
 import store from "../redux/store/store";
+import {
+  Container,
+  Tab,
+  MaterialTabBar,
+  FlatList as TabsFlatList,
+} from "react-native-collapsible-tab-view";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const Dashboard = (props) => {
+  const dispatch = useDispatch();
   const selectedOutlet = useSelector((state) => state.auth.selectedOutlet);
   const userDetails = useSelector((state) => state.auth.userDetails);
   const outletid = selectedOutlet.id;
@@ -33,15 +39,17 @@ const Dashboard = (props) => {
   const [loading, setLoading] = useState(false);
   const navigation = useNavigation();
   const [selectedDate, setSelectedDate] = useState(null);
-
+  const [activeTab, setActiveTab] = useState("pending");
   const flatListRef = useRef(null);
 
   const handleSelectDate = (date) => {
     setSelectedDate(date);
   };
 
+  const HEADER_HEIGHT = 300;
+
   useEffect(() => {
-    if (selectedDate) {
+    if (selectedDate && outletid) {
       fetchTaskList();
     }
   }, [selectedDate, outletid]);
@@ -57,32 +65,39 @@ const Dashboard = (props) => {
     }, [selectedDate, outletid])
   );
 
+  const filteredTaskListPending = taskList.filter(
+    (item) => item.status === "pending"
+  );
+  const filteredTaskListCompleted = taskList.filter(
+    (item) => item.status === "completed"
+  );
+
   const fetchTaskList = async () => {
     try {
       if (!selectedDate) return;
+
       setLoading(true);
       setTaskList([]);
+
       const formattedDate = moment(selectedDate).format("YYYY-MM-DD");
       const queryParams = `${outletid}/${formattedDate}`;
       const fullUrl = `${Imp.Constant.GET_TASK_BY_OUTLET}/${queryParams}`;
 
-      Imp.Util.call_Get_by_URI(fullUrl, (response, success) => {
-        if (success && response) {
-          if (response?.message === "Unauthenticated") {
-            store.dispatch(logout());
-            navigation.reset({
-              index: 0,
-              routes: [{ name: "Login" }],
-            });
-            return;
+      Imp.Util.call_Get_by_URI(
+        fullUrl,
+        (response, success) => {
+          if (success && response?.data) {
+            setTaskList(response.data);
+          } else {
+            setTaskList([]);
+            console.log("hi");
           }
-          const taskLists = response.data || [];
-          setTaskList(taskLists);
-        } else {
-          setTaskList([]);
-        }
-        setLoading(false);
-      });
+
+          setLoading(false);
+        },
+        dispatch,
+        navigation
+      );
     } catch (error) {
       console.log("Error fetching tasks:", error?.message);
       setLoading(false);
@@ -139,10 +154,7 @@ const Dashboard = (props) => {
         style={{
           backgroundColor: "#f2f2f2",
           flex: 1,
-          borderTopStartRadius: index === 0 ? 30 : 0,
-          borderTopEndRadius: index === 0 ? 30 : 0,
           height: "100%",
-          marginTop: -30,
         }}
       >
         {item.status === "completed" ? (
@@ -164,23 +176,55 @@ const Dashboard = (props) => {
               >
                 {item?.task?.title}
               </Text>
-              <View style={{ flexDirection: "row" }}>
-                <AntDesign
-                  name={"clockcircleo"}
-                  size={scale(15)}
-                  color={"grey"}
-                  style={{ marginVertical: scale(6) }}
-                />
-                <Text
-                  style={[
-                    styles.taskTime,
-                    Imp.GlobalStyle.fontRegular,
-                    Imp.GlobalStyle.fontS14,
-                    { marginLeft: scale(5) },
-                  ]}
-                >
-                  {moment(item?.scheduled_at).format("hh:mm A")}
-                </Text>
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  width: "100%",
+                  marginBottom: 5,
+                }}
+              >
+                <View style={{ flexDirection: "row" }}>
+                  <AntDesign
+                    name={"clockcircleo"}
+                    size={scale(15)}
+                    color={"grey"}
+                    style={{ marginVertical: scale(6) }}
+                  />
+                  <Text
+                    style={[
+                      styles.taskTime,
+                      Imp.GlobalStyle.fontRegular,
+                      Imp.GlobalStyle.fontS14,
+                      { marginLeft: scale(5) },
+                    ]}
+                  >
+                    {moment(item?.scheduled_at).format("hh:mm A")}
+                  </Text>
+                </View>
+
+                <View style={{ flexDirection: "row" }}>
+                  {item?.completed_at ? (
+                    <>
+                      <AntDesign
+                        name="clockcircleo"
+                        size={scale(15)}
+                        color="grey"
+                        style={{ marginVertical: scale(6) }}
+                      />
+                      <Text
+                        style={[
+                          styles.taskTime,
+                          Imp.GlobalStyle.fontRegular,
+                          Imp.GlobalStyle.fontS14,
+                          { marginLeft: scale(5) },
+                        ]}
+                      >
+                        {moment(item.completed_at).format("hh:mm A")}
+                      </Text>
+                    </>
+                  ) : null}
+                </View>
               </View>
               <View>
                 {Array.isArray(item.status_tags) &&
@@ -351,8 +395,9 @@ const Dashboard = (props) => {
         style={{
           // marginHorizontal: scale(20),
           paddingHorizontal: scale(15),
-          marginBottom: 50,
+          marginBottom: 30,
           width: "100%",
+          elevation: 10,
         }}
       >
         <View style={{ paddingTop: 50, flexDirection: "row" }}>
@@ -424,39 +469,54 @@ const Dashboard = (props) => {
   );
 
   return (
-    <SafeAreaView style={Imp.GlobalStyle.viewStyle}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor="#1E5948"
-        translucent={true}
-      />
-      <View
-        style={{
-          flex: 1,
-        }}
-      >
-        <FlatList
-          data={taskList}
-          keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{
-            flexGrow: 1,
-            paddingTop: scale(10),
-          }}
-          showsVerticalScrollIndicator={false}
-          renderItem={renderTaskItem}
-          ListHeaderComponent={ListHeader}
-          ListFooterComponentStyle={{ paddingBottom: 20 }}
-          ListEmptyComponent={
-            loading ? (
-              <SkeletonLoader />
-            ) : (
-              <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>No Task Available</Text>
-              </View>
-            )
-          }
-        />
-      </View>
+    <SafeAreaView style={{ flex: 1 }}>
+      <Container headerHeight={HEADER_HEIGHT + 100} renderHeader={ListHeader}>
+        <Tab name="pending">
+          <TabsFlatList
+            data={filteredTaskListPending}
+            keyExtractor={(item) =>
+              item?.id?.toString() || Math.random().toString()
+            }
+            contentContainerStyle={{
+              paddingVertical: 10,
+            }}
+            renderItem={renderTaskItem}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              loading ? (
+                <SkeletonLoader />
+              ) : (
+                <View style={styles.emptyContainer}>
+                  <Text style={styles.emptyText}>No Task Available</Text>
+                </View>
+              )
+            }
+          />
+        </Tab>
+
+        <Tab name="completed">
+          <TabsFlatList
+            data={filteredTaskListCompleted}
+            keyExtractor={(item) =>
+              item?.id?.toString() || Math.random().toString()
+            }
+            contentContainerStyle={{
+              paddingVertical: 100,
+            }}
+            renderItem={renderTaskItem}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              loading ? (
+                <SkeletonLoader />
+              ) : (
+                <View style={styles.emptyContainer}>
+                  <Text style={styles.emptyText}>No Task Available</Text>
+                </View>
+              )
+            }
+          />
+        </Tab>
+      </Container>
     </SafeAreaView>
   );
 };
@@ -477,7 +537,7 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
     padding: scale(10),
     marginTop: scale(10),
-    marginBottom: 30,
+    marginBottom: 10,
     borderRadius: scale(10),
     marginHorizontal: scale(15),
     flex: 1,
@@ -493,16 +553,14 @@ const styles = StyleSheet.create({
   skeletonContainer: {
     backgroundColor: "#f2f2f2",
     flex: 1,
-    borderTopStartRadius: 30,
-    borderTopEndRadius: 30,
-    paddingTop: 15,
-    marginTop: -30,
+    marginTop: -6,
   },
   skeletonItem: {
     backgroundColor: "#e0e0e0",
     padding: 15,
     marginHorizontal: 15,
     marginBottom: 10,
+    marginTop: 10,
     borderRadius: 10,
   },
   skeletonLine: {
@@ -511,19 +569,47 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     marginBottom: 8,
     width: "90%",
+    marginTop: -6,
   },
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#f2f2f2",
-    borderTopStartRadius: 30,
-    borderTopEndRadius: 30,
-    marginTop: -30,
+    marginTop: -6,
   },
   emptyText: {
     color: "black",
-    fontSize: 16,
+    fontSize: scale(18),
+  },
+  tabHeader: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    padding: scale(5),
+    marginHorizontal: scale(10),
+    width: "100%",
+  },
+  tabButton: {
+    paddingHorizontal: scale(15),
+  },
+  activeTabButton: {
+    borderBottomColor: "white",
+    borderBottomWidth: 4,
+    marginBottom: 5,
+  },
+  tabText: {
+    color: "#ded3d3",
+    letterSpacing: 1,
+    fontWeight: "bold",
+    marginBottom: 10,
+  },
+  activeTabText: {
+    color: "white",
+  },
+  emptyText: {
+    textAlign: "center",
+    marginTop: scale(20),
+    color: "gray",
   },
 });
 

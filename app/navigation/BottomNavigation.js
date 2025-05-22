@@ -43,6 +43,7 @@ export default function BottomNavigation() {
           }
         },
 
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: "#1E5948",
         tabBarInactiveTintColor: "gray",
         headerShown: false,

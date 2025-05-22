@@ -156,10 +156,7 @@ const TaskScreen = ({ route }) => {
         "multipart",
         (response, success) => {
           setLoading(false);
-          console.log("hii");
-
           if (success) {
-            console.log("hii");
             console.log(
               "Submission Successful, Response:",
               JSON.stringify(response)
@@ -178,7 +175,9 @@ const TaskScreen = ({ route }) => {
               ToastAndroid.SHORT
             );
           }
-        }
+        },
+        dispatch,
+        navigation
       );
       setTimeout(() => {
         navigation.navigate("Home");
@@ -242,6 +241,7 @@ const TaskScreen = ({ route }) => {
                 >
                   {moment.utc(taskTime).local().format("DD-MM-YYYY")}
                 </Text>
+
                 <Text
                   style={[
                     Imp.GlobalStyle.fontRegular,
@@ -252,10 +252,48 @@ const TaskScreen = ({ route }) => {
                   {taskName}
                 </Text>
               </View>
+              <View
+                style={{
+                  marginHorizontal: 15,
+                  flexDirection: "row",
+                  marginTop: 10,
+                }}
+              >
+                <Text
+                  style={[
+                    Imp.GlobalStyle.fontRegular,
+                    Imp.GlobalStyle.fontS14,
+                    {
+                      color: "grey",
+                      marginBottom: 5,
+                      // alignSelf: "flex-end",
+                    },
+                  ]}
+                >
+                  Scheduled At :
+                </Text>
+                <Text
+                  style={[
+                    Imp.GlobalStyle.fontRegular,
+                    Imp.GlobalStyle.fontS14,
+                    {
+                      color: "black",
+                      marginBottom: 5,
+                      marginLeft: 5,
+                      // alignSelf: "flex-end",
+                    },
+                  ]}
+                >
+                  {moment.utc(taskTime).local().format("hh:mm A")}
+                </Text>
+              </View>
               <View style={{ marginHorizontal: scale(13) }}>
                 <ScrollView
                   horizontal={true}
                   showsHorizontalScrollIndicator={false}
+                  scrollEnabled={img.length > 1}
+                  bounces={false}
+                  overScrollMode="never"
                 >
                   <View style={styles.imageGallery}>
                     <TouchableOpacity
@@ -295,25 +333,9 @@ const TaskScreen = ({ route }) => {
                   </View>
                 </ScrollView>
 
-                {/* <View style={styles.buttonGroup}>
-                  <TouchableOpacity
-                    onPress={handleCapture}
-                    style={styles.captureButton}
-                  >
-                    <AntDesign name="camera" size={20} color="white" />
-                    <Text
-                      style={[
-                        styles.captureText,
-                        Imp.GlobalStyle.fontRegular,
-                        Imp.GlobalStyle.fontS15,
-                      ]}
-                    >
-                      Capture Image
-                    </Text>
-                  </TouchableOpacity>
-                </View> */}
-
-                {/* <DropDownRemark
+                {/* 
+                drop down list for the manager
+                <DropDownRemark
               onValueChange={setRemark}
               dropdownPosition={"bottom"}
             /> */}
@@ -370,21 +392,6 @@ const TaskScreen = ({ route }) => {
           </View>
         </BackgroundImage>
       </ScrollView>
-      {/* <View
-        style={{
-          marginBottom: verticalScale(20),
-          marginHorizontal: scale(13),
-        }}
-      >
-        <ActionButton
-          label="Submit"
-          onPress={SubmitData}
-          width="100%"
-          height={50}
-          disabled={img.length === 0}
-          borderRadius={scale(10)}
-        />
-      </View> */}
       {isToday(taskTime) && (
         <View
           style={{

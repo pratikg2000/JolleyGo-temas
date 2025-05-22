@@ -12,7 +12,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { scale, verticalScale } from "react-native-size-matters";
 import BackgroundImage from "../../component/Background/BackgroundImage";
 import Nav from "../../component/Nav/Nav";
@@ -25,6 +25,7 @@ import ImageViewing from "react-native-image-viewing";
 import Animated from "react-native-reanimated";
 
 const SupervisorTaskView = ({ route }) => {
+  const dispatch = useDispatch();
   const navigation = useNavigation();
   const { taskId } = route.params;
   const [taskDetails, setTaskDetails] = useState(null);
@@ -37,13 +38,18 @@ const SupervisorTaskView = ({ route }) => {
       const queryParams = `${taskId}`;
       const fullUrl = `${Imp.Constant.GET_TASK_ACTIVITY}/${queryParams}`;
 
-      Imp.Util.call_Get_by_Task_View(fullUrl, (response, success) => {
-        if (success && response) {
-          setTaskDetails(response.data || {});
-        } else {
-          setTaskDetails(null);
-        }
-      });
+      Imp.Util.call_Get_by_Task_View(
+        fullUrl,
+        (response, success) => {
+          if (success && response) {
+            setTaskDetails(response.data || {});
+          } else {
+            setTaskDetails(null);
+          }
+        },
+        dispatch,
+        navigation
+      );
     } catch (error) {
       console.log("Error fetching tasks:", error?.message);
       setTaskDetails(null);
@@ -80,25 +86,15 @@ const SupervisorTaskView = ({ route }) => {
               ToastAndroid.SHORT
             );
           }
-        }
+        },
+        dispatch,
+        navigation
       );
     } catch (error) {
       console.log("Error fetching tasks:", error?.message);
       setLoading(false);
     }
   };
-
-  // const renderImage = ({ item, index }) => (
-  //   <TouchableOpacity
-  //     onPress={() => {
-  //       setCurrentIndex(index);
-  //       setIsVisible(true);
-  //     }}
-  //     style={styles.imageBox}
-  //   >
-  //     <Image source={{ uri: item.image_url }} style={styles.image} />
-  //   </TouchableOpacity>
-  // );
 
   const isToday = (someDate) => {
     const taskDate = new Date(someDate);
@@ -111,6 +107,8 @@ const SupervisorTaskView = ({ route }) => {
     );
   };
 
+  const redoImages =
+    taskDetails?.activity_images?.filter((item) => item.type === "redo") || [];
   const renderImage = ({ item, index }) => {
     if (item.type === "redo") {
       return (
@@ -128,6 +126,9 @@ const SupervisorTaskView = ({ route }) => {
     return null;
   };
 
+  const completedImages =
+    taskDetails?.activity_images?.filter((item) => item.type === "completed") ||
+    [];
   const renderCompletedImage = ({ item, index }) => {
     if (item.type === "completed") {
       return (
@@ -293,7 +294,7 @@ const SupervisorTaskView = ({ route }) => {
                       justifyContent: "space-between",
                     }}
                   >
-                    <View style={{ width: "45%" }}>
+                    <View style={{ width: "50%" }}>
                       {taskDetails?.latest_status_log?.user?.name && (
                         <>
                           <Text
@@ -346,7 +347,7 @@ const SupervisorTaskView = ({ route }) => {
                       )}
                     </View>
                   </View>
-                  {taskDetails?.latest_status_log?.user?.name && (
+                  {taskDetails?.latest_reviewed_status_log?.user?.name && (
                     <View>
                       <Text
                         style={[
@@ -384,13 +385,14 @@ const SupervisorTaskView = ({ route }) => {
                     </Text>
                   )}
                   <FlatList
-                    data={taskDetails.activity_images.filter(
-                      (item) => item.type === "completed"
-                    )}
+                    data={completedImages}
                     renderItem={renderCompletedImage}
                     keyExtractor={(item, index) => index.toString()}
                     horizontal
                     showsHorizontalScrollIndicator={false}
+                    scrollEnabled={completedImages.length > 1}
+                    bounces={false}
+                    overScrollMode="never"
                   />
                   {taskDetails.activity_images?.filter(
                     (imageData) => imageData.type === "redo"
@@ -399,18 +401,21 @@ const SupervisorTaskView = ({ route }) => {
                       style={[
                         Imp.GlobalStyle.fontRegular,
                         Imp.GlobalStyle.fontS15,
-                        { marginTop: 20, color: "grey" },
+                        { marginTop: 10, color: "grey" },
                       ]}
                     >
                       Redo Image
                     </Text>
                   )}
                   <FlatList
-                    data={taskDetails.activity_images}
+                    data={redoImages}
                     renderItem={renderImage}
                     keyExtractor={(item, index) => index.toString()}
                     horizontal
                     showsHorizontalScrollIndicator={false}
+                    scrollEnabled={redoImages.length > 1}
+                    bounces={false}
+                    overScrollMode="never"
                   />
 
                   <Text
@@ -423,7 +428,7 @@ const SupervisorTaskView = ({ route }) => {
                   >
                     Remark
                   </Text>
-                  <Text style={styles.remarkText}>
+                  <Text style={[styles.remarkText, { color: "black" }]}>
                     {taskDetails.remark || "N/A"}
                   </Text>
 
@@ -432,12 +437,11 @@ const SupervisorTaskView = ({ route }) => {
                       styles.remarkTitle,
                       Imp.GlobalStyle.fontRegular,
                       Imp.GlobalStyle.fontS15,
-                      { marginTop: 10 },
                     ]}
                   >
                     Supervisor Remark
                   </Text>
-                  <Text style={styles.remarkText}>
+                  <Text style={[styles.remarkText, { color: "black" }]}>
                     {taskDetails.supervisor_remark || "N/A"}
                   </Text>
                 </View>
@@ -461,15 +465,6 @@ const SupervisorTaskView = ({ route }) => {
             onChange={setCurrentIndex}
           />
         )}
-        {/* {taskDetails?.activity_images &&
-          taskDetails.activity_images.map((img, index) => (
-            <Animated.Image
-              key={index}
-              source={{ uri: img.image_url }} // Use a single image URL
-              style={{ width: 300, height: 300 }}
-              sharedTransitionTag={`image-${index}`} // Unique tag for each image
-            />
-          ))} */}
       </ScrollView>
 
       {taskDetails &&
@@ -594,9 +589,7 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(20),
   },
   remarkTitle: {
-    // fontWeight: "bold",
     color: "grey",
-    // marginBottom: verticalScale(5),
   },
   remarkText: {
     fontSize: scale(14),

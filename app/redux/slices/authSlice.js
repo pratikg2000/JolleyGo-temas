@@ -79,7 +79,8 @@ export const authSlice = createSlice({
     },
     logout: (state) => {
       state.userDetails = null;
-      state.selectedOutlet = null;
+      state.selectedOutlet = { id: null, name: null };
+      state.token = null;
     },
   },
 });

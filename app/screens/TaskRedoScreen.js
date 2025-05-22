@@ -12,7 +12,7 @@ import {
   ToastAndroid,
 } from "react-native";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { scale, verticalScale } from "react-native-size-matters";
 import BackgroundImage from "../component/Background/BackgroundImage";
 import Nav from "../component/Nav/Nav";
@@ -26,6 +26,7 @@ import { PermissionsAndroid, Platform } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
 const TaskRedoScreen = ({ route }) => {
+  const dispatch = useDispatch();
   const navigation = useNavigation();
   const { taskId } = route.params;
   console.log(taskId);
@@ -49,13 +50,18 @@ const TaskRedoScreen = ({ route }) => {
       const queryParams = `${taskId}`;
       const fullUrl = `${Imp.Constant.GET_TASK_ACTIVITY}/${queryParams}`;
 
-      Imp.Util.call_Get_by_Task_View(fullUrl, (response, success) => {
-        if (success && response) {
-          setTaskDetails(response.data || {});
-        } else {
-          setTaskDetails(null);
-        }
-      });
+      Imp.Util.call_Get_by_Task_View(
+        fullUrl,
+        (response, success) => {
+          if (success && response) {
+            setTaskDetails(response.data || {});
+          } else {
+            setTaskDetails(null);
+          }
+        },
+        dispatch,
+        navigation
+      );
     } catch (error) {
       console.log("Error fetching tasks:", error?.message);
       setTaskDetails(null);
@@ -122,7 +128,6 @@ const TaskRedoScreen = ({ route }) => {
     try {
       const activity_id = taskId;
       const supervisor_remark = supervisorRemark;
-
       const payload = new FormData();
       payload.append("activity_id", activity_id);
       payload.append("remark", remark);
@@ -177,7 +182,9 @@ const TaskRedoScreen = ({ route }) => {
               ToastAndroid.SHORT
             );
           }
-        }
+        },
+        dispatch,
+        navigation
       );
     } catch (error) {
       console.log("Error submitting data:", error?.message);
@@ -249,81 +256,78 @@ const TaskRedoScreen = ({ route }) => {
                   style={{
                     flexDirection: "row",
                     justifyContent: "space-between",
+                    width: "100%",
                   }}
                 >
-                  <Text
-                    style={[
-                      Imp.GlobalStyle.fontRegular,
-                      Imp.GlobalStyle.fontS15,
-                      { color: "grey", marginBottom: verticalScale(5) },
-                    ]}
-                  >
-                    Scheduled At
-                  </Text>
-                  <Text
-                    style={[
-                      Imp.GlobalStyle.fontRegular,
-                      Imp.GlobalStyle.fontS15,
-                      { color: "grey", marginBottom: verticalScale(5) },
-                    ]}
-                  >
-                    Completed At
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <View style={{ flexDirection: "row" }}>
-                    <AntDesign
-                      name={"clockcircleo"}
-                      size={scale(15)}
-                      color={"black"}
-                      style={{
-                        marginTop: scale(2),
-                        marginRight: scale(8),
-                      }}
-                    />
+                  <View>
                     <Text
                       style={[
-                        styles.remarkText,
                         Imp.GlobalStyle.fontRegular,
-                        Imp.GlobalStyle.fontS14,
-                        { color: "black", marginBottom: 10 },
+                        Imp.GlobalStyle.fontS15,
+                        { color: "grey", marginBottom: verticalScale(5) },
                       ]}
                     >
-                      {moment
-                        .utc(taskDetails?.scheduled_at)
-                        .local()
-                        .format("hh:mm A")}
+                      Scheduled At
                     </Text>
+                    <View style={{ flexDirection: "row" }}>
+                      <AntDesign
+                        name={"clockcircleo"}
+                        size={scale(15)}
+                        color={"black"}
+                        style={{
+                          marginTop: scale(2),
+                          marginRight: scale(8),
+                        }}
+                      />
+                      <Text
+                        style={[
+                          styles.remarkText,
+                          Imp.GlobalStyle.fontRegular,
+                          Imp.GlobalStyle.fontS14,
+                          { color: "black", marginBottom: 10 },
+                        ]}
+                      >
+                        {moment
+                          .utc(taskDetails?.scheduled_at)
+                          .local()
+                          .format("hh:mm A")}
+                      </Text>
+                    </View>
                   </View>
-
-                  <View style={{ flexDirection: "row" }}>
-                    <AntDesign
-                      name={"clockcircleo"}
-                      size={scale(15)}
-                      color={"black"}
-                      style={{
-                        marginTop: scale(2),
-                        marginRight: scale(8),
-                      }}
-                    />
+                  <View>
                     <Text
                       style={[
-                        styles.remarkText,
                         Imp.GlobalStyle.fontRegular,
-                        Imp.GlobalStyle.fontS14,
-                        { color: "black", marginBottom: 10 },
+                        Imp.GlobalStyle.fontS15,
+                        { color: "grey", marginBottom: verticalScale(5) },
                       ]}
                     >
-                      {moment
-                        .utc(taskDetails?.completed_at)
-                        .local()
-                        .format("hh:mm A")}
+                      Completed At
                     </Text>
+                    <View style={{ flexDirection: "row" }}>
+                      <AntDesign
+                        name={"clockcircleo"}
+                        size={scale(15)}
+                        color={"black"}
+                        style={{
+                          marginTop: scale(2),
+                          marginRight: scale(8),
+                        }}
+                      />
+                      <Text
+                        style={[
+                          styles.remarkText,
+                          Imp.GlobalStyle.fontRegular,
+                          Imp.GlobalStyle.fontS14,
+                          { color: "black", marginBottom: 10 },
+                        ]}
+                      >
+                        {moment
+                          .utc(taskDetails?.completed_at)
+                          .local()
+                          .format("hh:mm A")}
+                      </Text>
+                    </View>
                   </View>
                 </View>
 
@@ -468,21 +472,7 @@ const TaskRedoScreen = ({ route }) => {
                         width: "100%",
                       }}
                     />
-                    {/* ) : (
-                      <Text style={styles.remarkText}>{remark || "N/A"}</Text>
-                    )} */}
                   </View>
-                  {/* <TouchableOpacity onPress={() => setEditRemark(!editRemark)}>
-                    <MaterialCommunityIcons
-                      size={scale(18)}
-                      color={"black"}
-                      name={
-                        editRemark
-                          ? "check-circle-outline"
-                          : "pencil-circle-outline"
-                      }
-                    />
-                  </TouchableOpacity> */}
                 </View>
 
                 <View
@@ -525,27 +515,7 @@ const TaskRedoScreen = ({ route }) => {
                         width: "100%",
                       }}
                     />
-                    {/* ) : (
-                      <Text style={styles.remarkText}>
-                        {supervisorRemark || "N/A"}
-                      </Text>
-                    )} */}
                   </View>
-                  {/* <TouchableOpacity
-                    onPress={() =>
-                      setEditSupervisorRemark(!editSupervisorRemark)
-                    }
-                  >
-                    <MaterialCommunityIcons
-                      size={scale(18)}
-                      color={"black"}
-                      name={
-                        editSupervisorRemark
-                          ? "check-circle-outline"
-                          : "pencil-circle-outline"
-                      }
-                    />
-                  </TouchableOpacity> */}
                 </View>
               </>
             ) : (

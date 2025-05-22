@@ -41,7 +41,7 @@ export default function SupervisorBottomNavigation() {
             );
           }
         },
-
+        tabBarHideOnKeyboard: false,
         tabBarActiveTintColor: "#1E5948",
         tabBarInactiveTintColor: "gray",
         headerShown: false,

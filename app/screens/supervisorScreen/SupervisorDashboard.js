@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   Image,
   FlatList,
   StatusBar,
@@ -25,9 +24,16 @@ import {
   resetState,
 } from "../../redux/slices/authSlice";
 import store from "../../redux/store/store";
-// import TabScreen from "../navigation/DashboardTopTab";
+import {
+  Container,
+  Tab,
+  MaterialTabBar,
+  FlatList as TabsFlatList,
+} from "react-native-collapsible-tab-view";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const SupervisorDashboard = (props) => {
+  const dispatch = useDispatch();
   const selectedOutlet = useSelector((state) => state.auth.selectedOutlet);
   const userDetails = useSelector((state) => state.auth.userDetails);
   const outletid = selectedOutlet.id;
@@ -36,7 +42,9 @@ const SupervisorDashboard = (props) => {
   const [loading, setLoading] = useState(false);
   const navigation = useNavigation();
   const [selectedDate, setSelectedDate] = useState(null);
+  const [activeTab, setActiveTab] = useState("pending");
 
+  const HEADER_HEIGHT = 300;
   const flatListRef = useRef(null);
 
   const handleSelectDate = (date) => {
@@ -44,7 +52,7 @@ const SupervisorDashboard = (props) => {
   };
 
   useEffect(() => {
-    if (selectedDate) {
+    if (selectedDate && outletid) {
       fetchTaskList();
     }
   }, [selectedDate, outletid]);
@@ -58,90 +66,34 @@ const SupervisorDashboard = (props) => {
   const fetchTaskList = async () => {
     try {
       if (!selectedDate) return;
+
       setLoading(true);
       setTaskList([]);
-      const type = `${type}`;
+
+      const type = "all";
       const formattedDate = moment(selectedDate).format("YYYY-MM-DD");
       const queryParams = `${outletid}/${formattedDate}/${type}`;
       const fullUrl = `${Imp.Constant.GET_ACTIVITY_LIST}/${queryParams}`;
 
-      console.log("fullUrl", fullUrl);
-      Imp.Util.call_Get_by_URI(fullUrl, (response, success) => {
-        if (success && response) {
-          if (response?.message === "Unauthenticated") {
-            store.dispatch(logout());
-            navigation.reset({
-              index: 0,
-              routes: [{ name: "Login" }],
-            });
-            return;
+      Imp.Util.call_Get_Activity_list(
+        fullUrl,
+        (response, success) => {
+          if (success && response?.data) {
+            setTaskList(response.data);
+          } else {
+            setTaskList([]);
           }
-          const taskLists = response.data || [];
-          setTaskList(taskLists);
-        } else {
-          setTaskList([]);
-        }
-        setLoading(false);
-      });
+          setLoading(false);
+        },
+        dispatch,
+        navigation
+      );
     } catch (error) {
       console.log("Error fetching tasks:", error?.message);
       setLoading(false);
       setTaskList([]);
     }
   };
-
-  // const fetchTaskList = async () => {
-  //   try {
-  //     if (!selectedDate) return;
-
-  //     setLoading(true);
-  //     setTaskList([]);
-  //     const type = `${type}`;
-  //     const formattedDate = moment(selectedDate).format("YYYY-MM-DD");
-  //     const queryParams = `${outletid}/${formattedDate}/${type}`;
-  //     const fullUrl = `${Imp.Constant.GET_ACTIVITY_LIST}/${queryParams}`;
-
-  //     console.log("fullUrl", fullUrl);
-
-  //     Imp.Util.call_Get_by_URI(fullUrl, (response, success) => {
-  //       console.log("response", response);
-  //       const isUnauthorized =
-  //         response?.status === 401 ||
-  //         response?.message === "Unauthenticated" ||
-  //         response === "Unauthenticated";
-
-  //       if (isUnauthorized) {
-  //         console.log("HELLO");
-  //         Imp.Util.call_Post_by_URI(Imp.Constant.LOG_OUT, {}, () => {
-  //           dispatch(removeUserDetails(""));
-  //           dispatch(resetState());
-  //           store.dispatch(logout());
-  //           navigation.reset({
-  //             index: 1,
-  //             routes: [{ name: "Login" }],
-  //           });
-  //         });
-
-  //         setLoading(false);
-  //         return;
-  //       }
-
-  //       if (success && response) {
-  //         const taskLists = response.data || [];
-  //         setTaskList(taskLists);
-  //       } else {
-  //         setTaskList([]);
-  //       }
-
-  //       setLoading(false);
-  //     });
-  //   } catch (error) {
-  //     console.log("Error fetching tasks:", error?.message);
-  //     setLoading(false);
-  //     setTaskList([]);
-  //   }
-  // };
-  console.log("resetState", resetState, userDetails);
 
   const taskView = (id, title, scheduled_times) => {
     navigation.navigate("SupervisorTaskView", {
@@ -168,16 +120,23 @@ const SupervisorDashboard = (props) => {
     </View>
   );
 
+  const filteredTaskListPending = taskList.filter(
+    (item) => item.status === "pending"
+  );
+  const filteredTaskListCompleted = taskList.filter(
+    (item) => item.status === "completed"
+  );
+  const filteredTaskListReviewed = taskList.filter(
+    (item) => item.reviewed === 1
+  );
+
   const renderTaskItem = useMemo(() => {
     return ({ item, index }) => (
       <View
         style={{
           backgroundColor: "#f2f2f2",
           flex: 1,
-          borderTopStartRadius: index === 0 ? 30 : 0,
-          borderTopEndRadius: index === 0 ? 30 : 0,
           height: "100%",
-          marginTop: -50,
         }}
       >
         {item.status === "pending" && item.completed_at === null ? (
@@ -185,6 +144,111 @@ const SupervisorDashboard = (props) => {
             // onPress={(index) =>
             //   taskView(item.id, item?.task?.title, item?.task?.scheduled_times)
             // }
+            style={styles.taskBox}
+          >
+            <View>
+              <Text
+                numberOfLines={2}
+                ellipsizeMode="tail"
+                style={[
+                  styles.taskTitle,
+                  Imp.GlobalStyle.fontRegular,
+                  Imp.GlobalStyle.fontS16,
+                ]}
+              >
+                {item?.task?.title}
+              </Text>
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  width: "100%",
+                }}
+              >
+                <View style={{ flexDirection: "row" }}>
+                  <AntDesign
+                    name={"clockcircleo"}
+                    size={scale(15)}
+                    color={"grey"}
+                    style={{ marginVertical: scale(6) }}
+                  />
+                  <Text
+                    style={[
+                      styles.taskTime,
+                      Imp.GlobalStyle.fontRegular,
+                      Imp.GlobalStyle.fontS14,
+                      { marginLeft: scale(5) },
+                    ]}
+                  >
+                    {moment(item?.scheduled_at).format("hh:mm A")}
+                  </Text>
+                </View>
+
+                <View style={{ flexDirection: "row" }}>
+                  {item?.completed_at ? (
+                    <>
+                      <AntDesign
+                        name="clockcircleo"
+                        size={scale(15)}
+                        color="grey"
+                        style={{ marginVertical: scale(6) }}
+                      />
+                      <Text
+                        style={[
+                          styles.taskTime,
+                          Imp.GlobalStyle.fontRegular,
+                          Imp.GlobalStyle.fontS14,
+                          { marginLeft: scale(5) },
+                        ]}
+                      >
+                        {moment(item.completed_at).format("hh:mm A")}
+                      </Text>
+                    </>
+                  ) : null}
+                </View>
+              </View>
+
+              <View>
+                {Array.isArray(item.status_tags) &&
+                  item.status_tags.length > 0 && (
+                    <View style={{ flexDirection: "row" }}>
+                      {item.status_tags.map((tag, i) => (
+                        <View
+                          key={i}
+                          style={[
+                            {
+                              backgroundColor: `#${tag.color}`,
+                              flexDirection: "row",
+                              borderWidth: 1,
+                              borderRadius: scale(5),
+                              borderColor: "lightgrey",
+                              marginRight: scale(5),
+                              padding: 5,
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              Imp.GlobalStyle.fontRegular,
+                              Imp.GlobalStyle.fontS12,
+                              { color: "black" },
+                            ]}
+                          >
+                            {tag.name}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+              </View>
+              <View style={{ flexDirection: "row" }}></View>
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={(index) =>
+              taskView(item.id, item?.task?.title, item?.task?.scheduled_times)
+            }
             style={styles.taskBox}
           >
             <View>
@@ -286,137 +350,6 @@ const SupervisorDashboard = (props) => {
               <View style={{ flexDirection: "row" }}></View>
             </View>
           </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            onPress={(index) =>
-              taskView(item.id, item?.task?.title, item?.task?.scheduled_times)
-            }
-            style={styles.taskBox}
-          >
-            <View>
-              <Text
-                numberOfLines={2}
-                ellipsizeMode="tail"
-                style={[
-                  styles.taskTitle,
-                  Imp.GlobalStyle.fontRegular,
-                  Imp.GlobalStyle.fontS16,
-                ]}
-              >
-                {item?.task?.title}
-              </Text>
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  width: "100%",
-                }}
-              >
-                <View style={{ flexDirection: "row" }}>
-                  <AntDesign
-                    name={"clockcircleo"}
-                    size={scale(15)}
-                    color={"grey"}
-                    style={{ marginVertical: scale(6) }}
-                  />
-                  <Text
-                    style={[
-                      styles.taskTime,
-                      Imp.GlobalStyle.fontRegular,
-                      Imp.GlobalStyle.fontS14,
-                      { marginLeft: scale(5) },
-                    ]}
-                  >
-                    {moment(item?.scheduled_at).format("hh:mm A")}
-                  </Text>
-                </View>
-
-                <View style={{ flexDirection: "row" }}>
-                  {item?.completed_at ? (
-                    <>
-                      <AntDesign
-                        name="clockcircleo"
-                        size={scale(15)}
-                        color="grey"
-                        style={{ marginVertical: scale(6) }}
-                      />
-                      <Text
-                        style={[
-                          styles.taskTime,
-                          Imp.GlobalStyle.fontRegular,
-                          Imp.GlobalStyle.fontS14,
-                          { marginLeft: scale(5) },
-                        ]}
-                      >
-                        {moment(item.completed_at).format("hh:mm A")}
-                      </Text>
-                    </>
-                  ) : // <Text>No time available</Text>
-                  null}
-                </View>
-              </View>
-
-              <View>
-                {Array.isArray(item.status_tags) &&
-                  item.status_tags.length > 0 && (
-                    <View style={{ flexDirection: "row" }}>
-                      {item.status_tags.map((tag, i) => (
-                        <View
-                          key={i}
-                          style={[
-                            {
-                              backgroundColor: `#${tag.color}`,
-                              flexDirection: "row",
-                              borderWidth: 1,
-                              borderRadius: scale(5),
-                              // width: scale(80),
-                              borderColor: "lightgrey",
-                              marginRight: scale(5),
-                              padding: 5,
-                            },
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              Imp.GlobalStyle.fontRegular,
-                              Imp.GlobalStyle.fontS12,
-                              { color: "black" },
-                            ]}
-                          >
-                            {tag.name}
-                          </Text>
-                        </View>
-                      ))}
-                    </View>
-                  )}
-              </View>
-              <View style={{ flexDirection: "row" }}>
-                {/* <View>
-                {item?.status === "completed" ? null : (
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      borderWidth: 1,
-                      borderRadius: scale(5),
-                      borderColor: "lightgrey",
-                      backgroundColor: "red",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        backgroundColor: "red",
-                        color: "white",
-                        margin: scale(5),
-                      }}
-                    >
-                      {item.status}
-                    </Text>
-                  </View>
-                )}
-              </View> */}
-              </View>
-            </View>
-          </TouchableOpacity>
         )}
       </View>
     );
@@ -429,7 +362,7 @@ const SupervisorDashboard = (props) => {
       <View
         style={{
           paddingHorizontal: scale(15),
-          marginBottom: 70,
+          marginBottom: 20,
           width: "100%",
         }}
       >
@@ -505,38 +438,78 @@ const SupervisorDashboard = (props) => {
   );
 
   return (
-    <SafeAreaView style={Imp.GlobalStyle.viewStyle}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor="#1E5948"
-        translucent={true}
-      />
-      <View
-        style={{
-          flex: 1,
-        }}
-      >
-        <FlatList
-          data={taskList}
-          keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{
-            flexGrow: 1,
-            paddingTop: scale(10),
-          }}
-          showsVerticalScrollIndicator={false}
-          renderItem={renderTaskItem}
-          ListHeaderComponent={ListHeader}
-          ListEmptyComponent={
-            loading ? (
-              <SkeletonLoader />
-            ) : (
-              <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>No Task Available</Text>
-              </View>
-            )
-          }
-        />
-      </View>
+    <SafeAreaView style={{ flex: 1 }}>
+      <Container headerHeight={HEADER_HEIGHT + 100} renderHeader={ListHeader}>
+        <Tab name="pending">
+          <TabsFlatList
+            data={filteredTaskListPending}
+            keyExtractor={(item) =>
+              item?.id?.toString() || Math.random().toString()
+            }
+            contentContainerStyle={{
+              paddingVertical: 10,
+            }}
+            renderItem={renderTaskItem}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              loading ? (
+                <SkeletonLoader />
+              ) : (
+                <View style={styles.emptyContainer}>
+                  <Text style={styles.emptyText}>No Task Available</Text>
+                </View>
+              )
+            }
+          />
+        </Tab>
+
+        <Tab name="completed">
+          <TabsFlatList
+            data={filteredTaskListCompleted}
+            keyExtractor={(item) =>
+              item?.id?.toString() || Math.random().toString()
+            }
+            contentContainerStyle={{
+              // marginTop: 100,
+              paddingVertical: 10,
+            }}
+            renderItem={renderTaskItem}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              loading ? (
+                <SkeletonLoader />
+              ) : (
+                <View style={styles.emptyContainer}>
+                  <Text style={styles.emptyText}>No Task Available</Text>
+                </View>
+              )
+            }
+          />
+        </Tab>
+        <Tab name="Reviewed">
+          <TabsFlatList
+            data={filteredTaskListReviewed}
+            keyExtractor={(item) =>
+              item?.id?.toString() || Math.random().toString()
+            }
+            contentContainerStyle={{
+              // marginTop: 100,
+              paddingVertical: 10,
+            }}
+            renderItem={renderTaskItem}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              loading ? (
+                <SkeletonLoader />
+              ) : (
+                <View style={styles.emptyContainer}>
+                  <Text style={styles.emptyText}>No Task Available</Text>
+                </View>
+              )
+            }
+          />
+        </Tab>
+      </Container>
     </SafeAreaView>
   );
 };
@@ -564,7 +537,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: "100%",
     backgroundColor: "white",
-    marginBottom: 50,
+    marginBottom: 10,
   },
   taskTitle: {
     color: "black",
@@ -579,7 +552,7 @@ const styles = StyleSheet.create({
     borderTopStartRadius: 30,
     borderTopEndRadius: 30,
     paddingTop: 15,
-    marginTop: -50,
+    // marginTop: -50,
   },
   skeletonItem: {
     backgroundColor: "#e0e0e0",
@@ -600,13 +573,40 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#f2f2f2",
-    borderTopStartRadius: 30,
-    borderTopEndRadius: 30,
-    marginTop: -50,
   },
   emptyText: {
     color: "black",
     fontSize: 16,
+  },
+  tabHeader: {
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    padding: scale(5),
+    marginHorizontal: scale(10),
+    width: "100%",
+    // position: "absolute",
+  },
+  tabButton: {
+    // paddingVertical: scale(5),
+    paddingHorizontal: scale(15),
+
+    marginBottom: 0,
+  },
+  activeTabButton: {
+    borderBottomColor: "white",
+    borderBottomWidth: 4,
+    marginBottom: 0,
+  },
+  tabText: {
+    // color: "grey",
+    // color: "#e8e3e3",
+    color: "#ded3d3",
+    letterSpacing: 1,
+    fontWeight: "bold",
+    marginBottom: 10,
+  },
+  activeTabText: {
+    color: "white",
   },
 });
 

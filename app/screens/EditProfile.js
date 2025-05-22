@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   StatusBar,
   Alert,
+  Linking,
 } from "react-native";
 import React, { useState } from "react";
 import BackgroundImage from "../component/Background/BackgroundImage";
@@ -23,8 +24,11 @@ import {
 } from "../redux/slices/authSlice";
 import { ToastAndroid } from "react-native";
 import { constants } from "../values/strings";
+import DeviceInfo from "react-native-device-info";
 
 const EditProfile = () => {
+  const userDatas = useSelector((state) => state.auth.userDetails);
+  console.log("userDatas", userDatas);
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const selector = useSelector((state) => state.lang);
@@ -37,14 +41,16 @@ const EditProfile = () => {
   const [currentPassValidError, setCurrentPassValidError] = useState(false);
   const [newPassValidError, setNewPassValidError] = useState(false);
   const [confirmPassValidError, setconfirmPassValidError] = useState(false);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(userDatas?.user?.email || "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [, forceUpdate] = useState();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(userDatas?.user?.name || "");
   const [loading, setLoading] = useState(false);
+
+  const version = DeviceInfo.getVersion();
 
   const validateForm = () => {
     let isValid = true;
@@ -112,7 +118,9 @@ const EditProfile = () => {
               ToastAndroid.SHORT
             );
           }
-        }
+        },
+        dispatch,
+        navigation
       );
     } catch (err) {
       console.log("Caught error in updatePassword:", err);
@@ -121,72 +129,12 @@ const EditProfile = () => {
     }
   };
 
-  // const upadateProfile = async () => {
-  //   if (!onSubmit()) {
-  //     console.log("Form not valid ");
-  //     Util.toastMessage("Please correct the form fields");
-  //     return;
-  //   }
-
-  //   try {
-  //     setLoading(true);
-
-  //     const payload = {
-  //       name: name,
-  //       email: email,
-  //     };
-
-  //     console.log("payload", payload);
-  //     Imp.Util.call_Post_By_Update_Profile(
-  //       Imp.Constant.UPDATE_PROFILE,
-  //       payload,
-  //       "application/json",
-  //       (response, success) => {
-  //         if (success) {
-  //           setLoading(false);
-  //           console.log("Hii");
-  //           ToastAndroid.show("Submitted Successfully", ToastAndroid.SHORT);
-  //         } else {
-  //           console.log(
-  //             "Submission Failed, Response:",
-  //             JSON.stringify(response)
-  //           );
-  //           ToastAndroid.show(
-  //             response || "Something went wrong",
-  //             ToastAndroid.SHORT
-  //           );
-  //         }
-  //       }
-  //     );
-  //   } catch (err) {
-  //     console.log("Caught error in updatePassword:", err);
-  //     setLoading(false);
-  //     Util.toastMessage("Something went wrong");
-  //   }
-  // };
-
-  // const onSubmit = () => {
-  //   let isValid = true;
-
-  //   if (!name.trim()) {
-  //     setNameValidError(true);
-  //     isValid = false;
-  //   } else {
-  //     setNameValidError(false);
-  //   }
-
-  //   const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
-  //   if (!emailPattern.test(email.trim())) {
-  //     setEmailValidError(true);
-  //     isValid = false;
-  //   } else {
-  //     setEmailValidError(false);
-  //   }
-
-  //   if (isValid) {
-  //     Alert.alert("Success", "Profile updated successfully!");
-  //   }
-  // };
+  const openExternalLink = () => {
+    const url = "https://webneuron.io/?ref=jollygo-teams";
+    Linking.openURL(url).catch((err) =>
+      console.error("Couldn't load page", err)
+    );
+  };
 
   const onSubmit = () => {
     let isValid = true;
@@ -210,7 +158,7 @@ const EditProfile = () => {
       Alert.alert("Success", "Profile updated successfully!");
     }
 
-    return isValid; // 🔁 return value added
+    return isValid;
   };
 
   const updateProfile = async () => {
@@ -248,7 +196,9 @@ const EditProfile = () => {
               ToastAndroid.SHORT
             );
           }
-        }
+        },
+        dispatch,
+        navigation
       );
     } catch (err) {
       console.log("Caught error in updatePassword:", err);
@@ -285,18 +235,17 @@ const EditProfile = () => {
         translucent={true}
       />
       <BackgroundImage>
-        <ScrollView
-          contentContainerStyle={styles.scrollContainer}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          style={{ width: "100%" }}
-        >
-          <View style={{ width: "100%", backgroundColor: "transparent" }}>
-            <View style={styles.headerContainer}>
-              <Text style={styles.header}>Profile</Text>
-            </View>
+        <View style={styles.headerContainer}>
+          <Text style={styles.header}>Profile</Text>
+        </View>
 
-            <View style={styles.whiteContainer}>
+        <View style={{ width: "100%", backgroundColor: "transparent" }}>
+          <View style={styles.whiteContainer}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              style={{ width: "100%" }}
+            >
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Profile Information</Text>
                 <Text style={styles.sectionSubtitle}>
@@ -342,7 +291,7 @@ const EditProfile = () => {
                   style={styles.saveButton}
                   onPress={updateProfile}
                 >
-                  <Text style={styles.saveButtonText}>Save</Text>
+                  <Text style={styles.saveButtonText}>Update Profile</Text>
                 </TouchableOpacity>
               </View>
 
@@ -415,7 +364,7 @@ const EditProfile = () => {
                   style={styles.saveButton}
                   onPress={upadatePassword}
                 >
-                  <Text style={styles.saveButtonText}>Save</Text>
+                  <Text style={styles.saveButtonText}>Upadate Password</Text>
                 </TouchableOpacity>
                 <View style={{ alignItems: "center", marginTop: scale(20) }}>
                   <TouchableOpacity
@@ -431,7 +380,6 @@ const EditProfile = () => {
                       paddingVertical: 10,
                     }}
                     onPress={() => {
-                      // navigation.toggleDrawer();
                       askLogout();
                     }}
                   >
@@ -439,11 +387,45 @@ const EditProfile = () => {
                       Logout
                     </Text>
                   </TouchableOpacity>
+                  <View style={{ marginTop: 10, alignItems: "center" }}>
+                    <Text
+                      style={[
+                        Imp.GlobalStyle.fontRegular,
+                        Imp.GlobalStyle.fontS12,
+                        { color: "grey" },
+                      ]}
+                    >
+                      {/* App version: {version} */}
+                      App version: 1.0.0
+                    </Text>
+                    <View style={{ flexDirection: "row" }}>
+                      <Text
+                        style={[
+                          Imp.GlobalStyle.fontRegular,
+                          Imp.GlobalStyle.fontS12,
+                          { color: "grey" },
+                        ]}
+                      >
+                        Developed By{" "}
+                      </Text>
+                      <TouchableOpacity onPress={openExternalLink}>
+                        <Text
+                          style={[
+                            Imp.GlobalStyle.fontRegular,
+                            Imp.GlobalStyle.fontS12,
+                            { color: "blue" },
+                          ]}
+                        >
+                          Webneuron
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
                 </View>
               </View>
-            </View>
+            </ScrollView>
           </View>
-        </ScrollView>
+        </View>
       </BackgroundImage>
     </SafeAreaView>
   );
@@ -462,12 +444,9 @@ const theme = {
 };
 
 const styles = StyleSheet.create({
-  scrollContainer: {
-    // flexGrow: 1,
-  },
   headerContainer: {
-    paddingTop: verticalScale(60),
     alignItems: "center",
+    marginTop: 130,
   },
   header: {
     ...Imp.GlobalStyle.fontRegular,
@@ -479,14 +458,16 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
     borderTopLeftRadius: scale(30),
     borderTopRightRadius: scale(30),
-    marginTop: verticalScale(40),
-    paddingHorizontal: 0, // Removed horizontal padding
-    paddingTop: 0, // Removed top padding
+    marginVertical: verticalScale(40),
+    paddingHorizontal: 0,
+    marginBottom: 60,
+    paddingTop: 10,
+    // marginBottom: ,
   },
   section: {
     marginBottom: verticalScale(30),
-    paddingHorizontal: scale(15), // Added padding to sections instead
-    paddingTop: verticalScale(20), // Added top padding to first section
+    paddingHorizontal: scale(15),
+    paddingTop: verticalScale(20),
   },
   sectionTitle: {
     ...Imp.GlobalStyle.fontRegular,
@@ -518,7 +499,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(5),
     alignItems: "center",
     alignSelf: "flex-end",
-    width: scale(80),
+    width: scale(160),
     marginTop: verticalScale(10),
   },
   saveButtonText: {

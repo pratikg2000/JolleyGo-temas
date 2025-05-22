@@ -12,7 +12,7 @@ import {
   FlatList,
 } from "react-native";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { scale, verticalScale } from "react-native-size-matters";
 import BackgroundImage from "../component/Background/BackgroundImage";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
@@ -25,6 +25,7 @@ import { useNavigation } from "@react-navigation/native";
 import ImageViewing from "react-native-image-viewing";
 
 const TaskScreen = ({ route }) => {
+  const dispatch = useDispatch();
   const navigation = useNavigation();
   const { taskId } = route.params;
   const [taskDetails, setTaskDetails] = useState(null);
@@ -52,13 +53,18 @@ const TaskScreen = ({ route }) => {
       const queryParams = `${taskId}`;
       const fullUrl = `${Imp.Constant.GET_TASK_ACTIVITY}/${queryParams}`;
 
-      Imp.Util.call_Get_by_Task_View(fullUrl, (response, success) => {
-        if (success && response) {
-          setTaskDetails(response.data || {});
-        } else {
-          setTaskDetails(null);
-        }
-      });
+      Imp.Util.call_Get_by_Task_View(
+        fullUrl,
+        (response, success) => {
+          if (success && response) {
+            setTaskDetails(response.data || {});
+          } else {
+            setTaskDetails(null);
+          }
+        },
+        dispatch,
+        navigation
+      );
     } catch (error) {
       console.log("Error fetching tasks:", error?.message);
       setTaskDetails(null);
@@ -105,7 +111,9 @@ const TaskScreen = ({ route }) => {
               ToastAndroid.SHORT
             );
           }
-        }
+        },
+        dispatch,
+        navigation
       );
     } catch (error) {
       console.log("Exception in handleButtonPress:", error?.message);
@@ -122,14 +130,17 @@ const TaskScreen = ({ route }) => {
             setCurrentIndex(index);
             setIsVisible(true);
           }}
-          style={[styles.imageBox, { marginTop: 20 }]} // Adjust the top margin for redo image
+          style={[styles.imageBox, {}]}
         >
           <Image source={{ uri: item.image_url }} style={styles.image} />
         </TouchableOpacity>
       );
     }
-    return null; // Do not render the completed image here
+    return null;
   };
+  const completedImages =
+    taskDetails?.activity_images?.filter((item) => item.type === "completed") ||
+    [];
 
   const renderCompletedImage = ({ item, index }) => {
     if (item.type === "completed") {
@@ -185,7 +196,6 @@ const TaskScreen = ({ route }) => {
                     Imp.GlobalStyle.fontS14,
                     {
                       color: "black",
-                      // marginBottom: 10,
                       marginTop: 20,
                       alignSelf: "flex-end",
                     },
@@ -206,86 +216,83 @@ const TaskScreen = ({ route }) => {
                 >
                   {taskDetails.task.title}
                 </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <Text
-                    style={[
-                      Imp.GlobalStyle.fontRegular,
-                      Imp.GlobalStyle.fontS15,
-                      { color: "grey", marginBottom: verticalScale(5) },
-                    ]}
-                  >
-                    Scheduled At
-                  </Text>
-                  <Text
-                    style={[
-                      Imp.GlobalStyle.fontRegular,
-                      Imp.GlobalStyle.fontS15,
-                      { color: "grey", marginBottom: verticalScale(5) },
-                    ]}
-                  >
-                    Completed At
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <View style={{ flexDirection: "row" }}>
-                    <AntDesign
-                      name={"clockcircleo"}
-                      size={scale(15)}
-                      color={"black"}
-                      style={{
-                        marginTop: scale(2),
-                        marginRight: scale(8),
-                      }}
-                    />
-                    <Text
-                      style={[
-                        styles.remarkText,
-                        Imp.GlobalStyle.fontRegular,
-                        Imp.GlobalStyle.fontS14,
-                        { color: "black", marginBottom: 10 },
-                      ]}
-                    >
-                      {moment
-                        .utc(taskDetails?.scheduled_at)
-                        .local()
-                        .format("hh:mm A")}
-                    </Text>
-                    {/* <Text>{taskDetails.completed_at}</Text> */}
-                  </View>
 
-                  <View style={{ flexDirection: "row" }}>
-                    <AntDesign
-                      name={"clockcircleo"}
-                      size={scale(15)}
-                      color={"black"}
-                      style={{
-                        marginTop: scale(2),
-                        marginRight: scale(8),
-                      }}
-                    />
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    width: "100%",
+                  }}
+                >
+                  <View>
                     <Text
                       style={[
-                        styles.remarkText,
                         Imp.GlobalStyle.fontRegular,
-                        Imp.GlobalStyle.fontS14,
-                        { color: "black", marginBottom: 10 },
+                        Imp.GlobalStyle.fontS15,
+                        { color: "grey", marginBottom: verticalScale(5) },
                       ]}
                     >
-                      {moment
-                        .utc(taskDetails?.completed_at)
-                        .local()
-                        .format("hh:mm A")}
+                      Scheduled At
                     </Text>
+                    <View style={{ flexDirection: "row" }}>
+                      <AntDesign
+                        name={"clockcircleo"}
+                        size={scale(15)}
+                        color={"black"}
+                        style={{
+                          marginTop: scale(2),
+                          marginRight: scale(8),
+                        }}
+                      />
+                      <Text
+                        style={[
+                          styles.remarkText,
+                          Imp.GlobalStyle.fontRegular,
+                          Imp.GlobalStyle.fontS14,
+                          { color: "black", marginBottom: 10 },
+                        ]}
+                      >
+                        {moment
+                          .utc(taskDetails?.scheduled_at)
+                          .local()
+                          .format("hh:mm A")}
+                      </Text>
+                    </View>
+                  </View>
+                  <View>
+                    <Text
+                      style={[
+                        Imp.GlobalStyle.fontRegular,
+                        Imp.GlobalStyle.fontS15,
+                        { color: "grey", marginBottom: verticalScale(5) },
+                      ]}
+                    >
+                      Completed At
+                    </Text>
+                    <View style={{ flexDirection: "row" }}>
+                      <AntDesign
+                        name={"clockcircleo"}
+                        size={scale(15)}
+                        color={"black"}
+                        style={{
+                          marginTop: scale(2),
+                          marginRight: scale(8),
+                        }}
+                      />
+                      <Text
+                        style={[
+                          styles.remarkText,
+                          Imp.GlobalStyle.fontRegular,
+                          Imp.GlobalStyle.fontS14,
+                          { color: "black", marginBottom: 10 },
+                        ]}
+                      >
+                        {moment
+                          .utc(taskDetails?.completed_at)
+                          .local()
+                          .format("hh:mm A")}
+                      </Text>
+                    </View>
                   </View>
                 </View>
                 <View
@@ -319,7 +326,7 @@ const TaskScreen = ({ route }) => {
                       </>
                     )}
                   </View>
-                  <View style={{ width: "50%" }}>
+                  <View style={{ width: "50%", alignItems: "flex-end" }}>
                     {taskDetails?.latest_redo_status_log?.user?.username && (
                       <View>
                         <Text
@@ -346,7 +353,7 @@ const TaskScreen = ({ route }) => {
                     )}
                   </View>
                 </View>
-                {taskDetails?.latest_status_log?.user?.name && (
+                {taskDetails?.latest_reviewed_status_log?.user?.name && (
                   <View>
                     <Text
                       style={[
@@ -379,101 +386,17 @@ const TaskScreen = ({ route }) => {
                 >
                   Images
                 </Text>
-                {/* <View style={styles.imageGallery}>
-                  <ScrollView
-                    horizontal={true}
-                    showsHorizontalScrollIndicator={false}
-                  >
-                    {taskDetails.activity_images?.type?.==="completed"((imageData, index) => (
-                      <View key={index} style={styles.imageBox}>
-                        <Image
-                          source={{
-                            uri: `${imageData.image_url}`,
-                          }}
-                          style={styles.image}
-                        />
-                      </View>
-                    ))}
-                  </ScrollView>
-                </View> */}
-                {/* <View style={styles.imageGallery}>
-                  <ScrollView
-                    horizontal={true}
-                    showsHorizontalScrollIndicator={false}
-                  >
-                    {taskDetails.activity_images?.filter(
-                      (imageData) => imageData.type === "completed"
-                    ).length > 0
-                      ? taskDetails.activity_images
-                          .filter((imageData) => imageData.type === "completed")
-                          .map((imageData, index) => (
-                            <View key={index} style={styles.imageBox}>
-                              <Image
-                                source={{
-                                  uri: `${imageData.image_url}`,
-                                }}
-                                style={styles.image}
-                              />
-                            </View>
-                          ))
-                      : null}
-                  </ScrollView>
-                </View>
-                {taskDetails.activity_images?.filter(
-                  (imageData) => imageData.type === "redo"
-                ).length > 0 && (
-                  <Text
-                    style={[
-                      styles.remarkTitle,
-                      Imp.GlobalStyle.fontRegular,
-                      Imp.GlobalStyle.fontS15,
-                    ]}
-                  >
-                    Redo Image
-                  </Text>
-                )}
-                <View style={styles.imageGallery}>
-                  <ScrollView
-                    horizontal={true}
-                    showsHorizontalScrollIndicator={false}
-                  >
-                    {taskDetails.activity_images
-                      ?.filter((imageData) => imageData.type === "redo")
-                      .map((imageData, index) => (
-                        <View key={index} style={styles.imageBox}>
-                          <Image
-                            source={{
-                              uri: `${imageData.image_url}`,
-                            }}
-                            style={styles.image}
-                          />
-                        </View>
-                      ))}
-                  </ScrollView>
-                </View> */}
-
-                {/* {taskDetails.activity_images?.filter(
-                  (imageData) => imageData.type === "completed"
-                ).length > 0 && (
-                  <Text
-                    style={[
-                      styles.remarkTitle,
-                      Imp.GlobalStyle.fontRegular,
-                      Imp.GlobalStyle.fontS15,
-                    ]}
-                  >
-                    Image
-                  </Text>
-                )} */}
                 <FlatList
-                  data={taskDetails.activity_images.filter(
-                    (item) => item.type === "completed"
-                  )}
+                  data={completedImages}
                   renderItem={renderCompletedImage}
                   keyExtractor={(item, index) => index.toString()}
                   horizontal
                   showsHorizontalScrollIndicator={false}
+                  scrollEnabled={completedImages.length > 2}
+                  bounces={false}
+                  overScrollMode="never"
                 />
+
                 {taskDetails.activity_images?.filter(
                   (imageData) => imageData.type === "redo"
                 ).length > 0 && (
@@ -493,6 +416,9 @@ const TaskScreen = ({ route }) => {
                   keyExtractor={(item, index) => index.toString()}
                   horizontal
                   showsHorizontalScrollIndicator={false}
+                  scrollEnabled={taskDetails.activity_images.length > 2}
+                  bounces={false}
+                  overScrollMode="never"
                 />
                 <View
                   style={{
@@ -538,30 +464,11 @@ const TaskScreen = ({ route }) => {
                       <Text style={styles.remarkText}>{remark || "N/A"}</Text>
                     )}
                   </View>
-                  <TouchableOpacity onPress={() => setEditRemark(!editRemark)}>
-                    {/* <MaterialCommunityIcons
-                      size={scale(18)}
-                      color={"black"}
-                      name={
-                        editRemark
-                          ? "check-circle-outline"
-                          : "pencil-circle-outline"
-                      }
-                    /> */}
-                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setEditRemark(!editRemark)}
+                  ></TouchableOpacity>
                 </View>
-                {/* <Text
-                  style={[
-                    styles.remarkTitle,
-                    Imp.GlobalStyle.fontRegular,
-                    Imp.GlobalStyle.fontS15,
-                  ]}
-                >
-                  Supervisor Remark:
-                </Text>
-                <Text style={styles.remarkText}>
-                  {taskDetails.supervisor_remark || "N/A"}
-                </Text> */}
+
                 <View
                   style={{
                     flexDirection: "row",
@@ -612,64 +519,8 @@ const TaskScreen = ({ route }) => {
                     onPress={() =>
                       setEditSupervisorRemark(!editSupervisorRemark)
                     }
-                  >
-                    {/* <MaterialCommunityIcons
-                      size={scale(18)}
-                      color={"black"}
-                      name={
-                        editSupervisorRemark
-                          ? "check-circle-outline"
-                          : "pencil-circle-outline"
-                      }
-                    /> */}
-                  </TouchableOpacity>
+                  ></TouchableOpacity>
                 </View>
-                {/* <View
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                    marginBottom: scale(20),
-                    marginTop: scale(10),
-                  }}
-                >
-                  <TouchableOpacity
-                    style={{
-                      borderWidth: 1,
-                      padding: scale(10),
-                      borderRadius: scale(8),
-                    }}
-                    onPress={() => navigation.goBack()}
-                  >
-                    <Text
-                      style={[
-                        Imp.GlobalStyle.fontRegular,
-                        Imp.GlobalStyle.fontS15,
-                        { marginHorizontal: scale(30), color: "black" },
-                      ]}
-                    >
-                      Cancel
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={handleButtonPress}
-                    style={{
-                      borderWidth: 1,
-                      padding: scale(10),
-                      borderRadius: scale(8),
-                      backgroundColor: "#070B1F",
-                    }}
-                  >
-                    <Text
-                      style={[
-                        Imp.GlobalStyle.fontRegular,
-                        Imp.GlobalStyle.fontS15,
-                        { marginHorizontal: scale(30), color: "white" },
-                      ]}
-                    >
-                      Update
-                    </Text>
-                  </TouchableOpacity>
-                </View> */}
               </>
             ) : (
               <View
@@ -766,7 +617,7 @@ const styles = StyleSheet.create({
   remarkTitle: {
     // fontWeight: "bold",
     color: "grey",
-    marginBottom: verticalScale(5),
+    marginTop: verticalScale(5),
   },
   remarkText: {
     fontSize: scale(14),
@@ -811,10 +662,5 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     margin: scale(5),
     overflow: "hidden",
-  },
-  image: {
-    width: scale(100),
-    height: scale(100),
-    borderRadius: 10,
   },
 });

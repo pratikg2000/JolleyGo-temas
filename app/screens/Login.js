@@ -133,7 +133,7 @@ const Login = (props) => {
               // collection.device_type = Platform.OS;
               //  setShowModal(false);
               // console.log(collection);
-              Imp.Util.call_Post_by_URI(
+              Imp.Util.call_Post_by_URI_Login(
                 Imp.Constant.SIGN_IN,
                 collection,
                 callback
