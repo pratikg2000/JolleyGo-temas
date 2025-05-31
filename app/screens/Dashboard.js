@@ -92,7 +92,6 @@ const Dashboard = (props) => {
             setTaskList([]);
             console.log("hi");
           }
-
           setLoading(false);
         },
         dispatch,
@@ -400,7 +399,7 @@ const Dashboard = (props) => {
           elevation: 10,
         }}
       >
-        <View style={{ paddingTop: 50, flexDirection: "row" }}>
+        <View style={{ paddingTop: 40, flexDirection: "row" }}>
           <View>
             <Image
               source={require("../assets/Images/users.png")}

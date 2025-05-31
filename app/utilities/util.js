@@ -884,7 +884,7 @@ const Util = {
     }
   },
 
-  // get list for manager side on home page
+  // select outlet by manager and supervisor
   call_Get_by_URI_Outlet: async (
     uri,
     callback = () => {},
@@ -917,7 +917,7 @@ const Util = {
             ) {
               console.log("401 detected — logging out...");
 
-              Util.toastMessage("Session expired. Please login again.");
+              // Util.toastMessage("Session expired. Please login again.");
               await AsyncStorage.removeItem("token");
               dispatch(logout());
               navigation.reset({
@@ -938,7 +938,7 @@ const Util = {
     }
   },
 
-  // select outlet by manager and supervisor
+  // get list for manager side on home page
   call_Get_by_URI: async (uri, callback = () => {}, dispatch, navigation) => {
     if (await Util.isNetAvailable()) {
       const URL = constants.URL;
