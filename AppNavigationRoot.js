@@ -459,7 +459,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Lottie from "lottie-react-native";
 import { scale, verticalScale } from "react-native-size-matters";
 import { NavigationContainer } from "@react-navigation/native";
@@ -469,10 +469,13 @@ import BackgroundImage from "./app/component/Background/BackgroundImage"; // Imp
 import { Imp } from "./app/BasicImport";
 
 const AppNavigationRoot = () => {
+  const dispatch = useDispatch();
   const userData = useSelector((state) => state.auth.userDetails);
-
+  const selectedOutlet = useSelector((state) => state.auth.selectedOutlet);
+  const outletid = selectedOutlet?.id;
   const [isLoading, setIsLoading] = useState(true);
   const [isToaster, setIsToaster] = useState(false);
+  const [outlets, setOutlets] = useState([]);
   const toastRef = useRef();
 
   useEffect(() => {
@@ -485,6 +488,31 @@ const AppNavigationRoot = () => {
     LogBox.ignoreLogs(["Warning: ..."]);
     LogBox.ignoreAllLogs();
   });
+  useEffect(() => {
+    fetchOutlets();
+  }, []);
+
+  const fetchOutlets = async () => {
+    try {
+      setIsLoading(true);
+      Imp.Util.call_Get_by_URI_Outlet(
+        Imp.Constant.ME,
+        (response, success) => {
+          const outletList = response.user?.outlets || [];
+          setOutlets(outletList);
+          console.log("setOutlets222222222222", setOutlets);
+          // setLoading(false);
+        },
+        dispatch
+      );
+    } catch (error) {
+      console.log(
+        "Failed to fetch outlets:",
+        error?.response?.data || error.message
+      );
+      setIsLoading(false);
+    }
+  };
 
   return (
     <>
