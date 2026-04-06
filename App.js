@@ -1,36 +1,54 @@
-import "react-native-gesture-handler";
-import React, { useEffect, useRef } from "react";
-
-import { Provider } from "react-redux";
-import AppNavigationRoot from "./AppNavigationRoot";
-import store from "./app/redux/store/store";
-import { PersistGate } from "redux-persist/integration/react";
-import { persistStore } from "redux-persist";
 import {
-  requestUserPermission,
-  notificationListener,
-} from "./app/helper/notificationServices";
-import ForegroundHandler from "./app/helper/ForegroundHandler";
-import { Platform } from "react-native";
-import { withIAPContext } from "react-native-iap";
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import React, { useState } from "react";
 
-const App = ({}) => {
-  let persistor = persistStore(store);
-  useEffect(() => {
-    // requestUserPermission();
-    // notificationListener();
-  }, []);
-
+const App = () => {
+  const [task, setTask] = useState("");
+  const [taskList, setTasklist] = useState([
+    "hello",
+    "world",
+    "this",
+    "is",
+    "a",
+    "todo",
+    "app",
+  ]);
+  const addtask = () => {
+    if (task.trim() !== "") {
+      setTasklist([...taskList, task]);
+      setTask("");
+    }
+  };
   return (
-    <>
-      <Provider store={store}>
-        <PersistGate persistor={persistor}>
-          {/* <ForegroundHandler/> */}
-          <AppNavigationRoot />
-        </PersistGate>
-      </Provider>
-    </>
+    <View>
+      <Text>Todo</Text>
+      <TextInput
+        value=""
+        onChangeText={(text) => setTask(text)}
+        placeholder="Enter a task"
+      />
+      <TouchableOpacity onPress={addtask}>
+        <Text>add</Text>
+      </TouchableOpacity>
+      <FlatList
+        data={taskList}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={(item) => (
+          <View>
+            <Text>{item}</Text>
+          </View>
+        )}
+      />
+    </View>
   );
 };
 
-export default withIAPContext(App);
+export default App;
+
+const styles = StyleSheet.create({});
